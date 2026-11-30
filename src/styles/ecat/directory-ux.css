@@ -222,6 +222,31 @@
   overflow-wrap: anywhere;
 }
 
+/* Long kit names and product lists must stay inside the card: never shrink, clamp instead. */
+.ecat #browse[data-sheet='browse'] .case-card h3,
+.ecat #browse[data-sheet='browse'] .case-card p {
+  display: -webkit-box;
+  flex-shrink: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
+
+/* Fixed text slots: the <button> grid item doesn't grow with its content, so reserve
+   room for two title lines and three summary lines inside a taller min-height. */
+.ecat #browse[data-sheet='browse'] .case-grid .case-card {
+  min-height: 366px;
+}
+
+.ecat #browse[data-sheet='browse'] .case-card h3 {
+  height: 2.8em;
+  -webkit-line-clamp: 2;
+}
+
+.ecat #browse[data-sheet='browse'] .case-card p {
+  height: 4.5em;
+  -webkit-line-clamp: 3;
+}
+
 .ecat #browse[data-sheet='browse'] .case-card .case-go {
   justify-content: flex-start;
   gap: 4px;
@@ -250,7 +275,7 @@
   }
 
   .ecat #browse[data-sheet='browse'] .case-grid .case-card {
-    min-height: 265px;
+    min-height: 312px;
     padding: 8px;
   }
 
