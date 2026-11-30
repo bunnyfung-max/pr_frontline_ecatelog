@@ -286,3 +286,16 @@
   line-height: 22px;
   font-weight: 400;
 }
+
+/* Tap the photo to see it clean: everything layered over the stage fades out. */
+.ecat .viewer.viewer-shell.source-shell .viewer-stage :is(.image-expand, .viewer-stage-back, .source-caption, .source-dots, .shopping-toggle, .page-controls) {
+  transition: opacity 0.2s ease, visibility 0s;
+}
+/* visibility also takes the hidden controls out of keyboard focus. */
+.ecat .viewer.viewer-shell.source-shell .viewer-stage.overlays-hidden :is(.image-expand, .viewer-stage-back, .source-caption, .source-dots, .shopping-toggle, .page-controls) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0s 0.2s;
+}
+.ecat .viewer.viewer-shell.source-shell .viewer-stage.overlays-hidden::after { opacity: 0; }

@@ -86,6 +86,9 @@ export function Viewer({
   const [selectedProduct, setSelectedProduct] = useState<ProductSelection | null>(null);
   const eshopPrices = useEshopProductPrices(content.eshopProducts, panel);
   const [thumbnails, setThumbnails] = useState(false);
+  // Tap the photo to hide everything drawn over it; tap again to bring it back.
+  const [overlaysHidden, setOverlaysHidden] = useState(false);
+  const tapStart = useRef<{ x: number; y: number } | null>(null);
   const [sheet, setSheet] = useState<'browse' | 'documents' | 'furniture' | 'zoom' | null>(null);
   const [pdfs, setPdfs] = useState<Record<string, PDFDocumentProxy>>({});
   const [pdfCounts, setPdfCounts] = useState<Record<string, number>>({});
@@ -418,8 +421,22 @@ export function Viewer({
         </div>
       </header>
       <div className="viewer-body">
-        <section ref={stageRef} className={`reader-area viewer-stage source-stage housing-viewer${showcasePhoto ? ' is-photograph' : ''}`} aria-label="展示內容">
-          <div className="reader-scroll reader-pinch housing-canvas" ref={pinchRef}>
+        <section ref={stageRef} className={`reader-area viewer-stage source-stage housing-viewer${showcasePhoto ? ' is-photograph' : ''}${overlaysHidden && !panel && !thumbnails ? ' overlays-hidden' : ''}`} aria-label="展示內容">
+          <div
+            className="reader-scroll reader-pinch housing-canvas"
+            ref={pinchRef}
+            onPointerDown={(event) => {
+              tapStart.current = { x: event.clientX, y: event.clientY };
+            }}
+            onClick={(event) => {
+              const start = tapStart.current;
+              tapStart.current = null;
+              // A swipe, a pinch-zoomed view or a tap on a control is not a "show/hide" tap.
+              if (!start || scale > 1 || (event.target as Element).closest('button, a')) return;
+              if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) return;
+              setOverlaysHidden((hidden) => !hidden);
+            }}
+          >
             {current && current.kind !== 'link' ? (
               <div
                 className={`page-spread-host${scale > 1 ? ' is-zoomed' : ''}`}
