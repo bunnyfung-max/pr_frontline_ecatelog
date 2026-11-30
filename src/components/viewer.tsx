@@ -337,10 +337,20 @@ export function Viewer({
     }).filter((corner) => content.salesKit || corner.count > 0);
   }, [leaves, content.salesKit, resolveAssetUrl]);
   const activeCorner = current ? showcaseCornerId(current.label, Boolean(content.salesKit)) : '';
-  // Renderings fill the stage like the design; plans and product sheets stay whole.
+  // Renderings fill the stage like the design; plans, posters and product sheets stay whole.
+  // Outside a Sales Kit there is no rendering slot, so a landscape photo counts as one.
+  const [landscapeRef, setLandscapeRef] = useState('');
+  const measurePhoto = () => {
+    const img = stageRef.current?.querySelector<HTMLImageElement>('.paper img.reader-media');
+    if (img?.naturalWidth && img.naturalWidth >= img.naturalHeight * 1.2) setLandscapeRef(current?.ref ?? '');
+  };
   const showcasePhoto =
     photoCaptionVisible ||
-    (current?.kind === 'image' && pages.length === 1 && scale === 1 && Boolean(content.salesKit) && activeCorner === 'render');
+    (current?.kind === 'image' &&
+      pages.length === 1 &&
+      scale === 1 &&
+      (content.salesKit ? activeCorner === 'render' : landscapeRef === current.ref));
+  const captionParts = backLabelParts(content.name);
   const ContentHeading = previewOrientation ? 'h2' : 'h1';
   const handleClose = () => {
     closeRef.current();
@@ -441,7 +451,10 @@ export function Viewer({
                           heroSrc={previewRef ? resolveAssetUrl(previewRef) : ''}
                           resolveAssetUrl={resolveAssetUrl}
                           onRetry={() => setReload((k) => k + 1)}
-                          onMediaReady={() => setScale(1)}
+                          onMediaReady={() => {
+                            setScale(1);
+                            measurePhoto();
+                          }}
                         />
                         <span className="paper-type-badge">{FILE_KIND_LABEL[leaf.kind]}</span>
                         <span className="paper-number">{n}</span>
@@ -482,7 +495,11 @@ export function Viewer({
           {showcasePhoto && (
             <div className="source-caption showcase-caption" aria-hidden="true">
               <p>LET’S EXPLORE YOUR HOME</p>
-              <strong>{content.name}</strong>
+              {/* Design: "NOVO LAND 兩房" — the place large, the unit type smaller beside it. */}
+              <strong>
+                {captionParts.length > 1 ? captionParts.slice(0, -1).join(' ') : content.name}
+                {captionParts.length > 1 && <small>{captionParts.at(-1)}</small>}
+              </strong>
               <span>一起看看，家的每個角落</span>
             </div>
           )}

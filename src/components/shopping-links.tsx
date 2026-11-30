@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-react';
 import type { Content, EshopProductLink, Product } from '@/lib/types';
 import { splitProductTitleDimensions } from '@/lib/product-title-dimensions';
+import { htmlToPlainText } from '@/lib/plain-text';
 import {
   fetchLiveEshopProducts,
   toLiveEshopProduct,
@@ -276,7 +277,8 @@ export function ContentProductDetail({
   const image = catalog?.image || live?.image || saved?.image || '';
   const unavailable = Boolean(live && !live.available);
   const eshopUrl = unavailable ? '' : catalog?.url || saved?.url;
-  const description = live?.description || saved?.description;
+  const rawDescription = live?.description || saved?.description;
+  const description = rawDescription ? htmlToPlainText(rawDescription) : '';
   const showPrice = Boolean(live?.priceLabel && !unavailable);
   const showStrike = live?.basePrice != null && live?.specialPrice != null && live.specialPrice < live.basePrice;
   const metadata = [
