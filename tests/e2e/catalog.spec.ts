@@ -269,7 +269,7 @@ test('homepage searches all roots, retains query after viewing; CMS remains avai
   await expect(page.getByRole('heading', { name: '選擇管理目錄' })).toBeVisible();
 });
 
-test('PDF uploads and renders two real canvas pages with an odd last page', async ({
+test('PDF uploads and renders each page as a real canvas, one at a time', async ({
   page,
   request,
   baseURL,
@@ -333,11 +333,15 @@ test('PDF uploads and renders two real canvas pages with an odd last page', asyn
   expect(saved.ok()).toBe(true);
   expect((await request.get(assetPath)).status()).toBe(200);
   await page.goto(`/?folder=unit-a&content=${id}`);
-  await expect(page.locator('.paper canvas')).toHaveCount(2);
+  // One page at a time, as in the design.
+  await expect(page.locator('.paper canvas')).toHaveCount(1);
   await expect(page.locator('.paper canvas').first()).toHaveAttribute('width', '640');
+  await page.getByRole('button', { name: '下一頁' }).click();
+  await expect(page.locator('.paper')).toHaveAttribute('data-page', '2');
   await page.getByRole('button', { name: '下一頁' }).click();
   await expect(page.locator('.paper canvas')).toHaveCount(1);
   await expect(page.locator('.paper')).toHaveAttribute('data-page', '3');
+  await expect(page.getByRole('button', { name: '下一頁' })).toBeDisabled();
   await page.screenshot({ path: 'qa/pdf-last-page.png', fullPage: true });
   const deleted = await request.post('/api/save', {
     headers: { Origin: new URL(baseURL!).origin },

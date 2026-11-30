@@ -1,36 +1,34 @@
 import { test, expect } from '@playwright/test';
 
-test('changing page layout keeps next and previous navigation symmetric', async ({ page }) => {
+test('the showroom shows one page at a time and next/previous stay symmetric', async ({ page }) => {
   await page.goto('/?folder=unit-a&content=kit-a');
   const papers = page.locator('.viewer .paper');
-  await expect(papers).toHaveCount(2);
-  await page.getByRole('button', { name: '單頁', exact: true }).click();
+  await expect(papers).toHaveCount(1);
+  // Figma frame 14 has no single/double toggle.
+  await expect(page.getByRole('button', { name: '雙頁', exact: true })).toHaveCount(0);
+  const start = Number(await papers.getAttribute('data-page'));
   await page.getByRole('button', { name: '下一頁' }).click();
-  await expect(papers).toHaveAttribute('data-page', '2');
-  await page.getByRole('button', { name: '雙頁', exact: true }).click();
-  await expect(papers.first()).toHaveAttribute('data-page', '2');
-  await expect(papers.last()).toHaveAttribute('data-page', '3');
+  await expect(papers).toHaveAttribute('data-page', String(start + 1));
   await page.getByRole('button', { name: '下一頁' }).click();
-  await expect(papers.first()).toHaveAttribute('data-page', '4');
+  await expect(papers).toHaveAttribute('data-page', String(start + 2));
   await page.getByRole('button', { name: '上一頁' }).click();
-  await expect(papers.first()).toHaveAttribute('data-page', '2');
-  await expect(papers.last()).toHaveAttribute('data-page', '3');
+  await expect(papers).toHaveAttribute('data-page', String(start + 1));
 });
 
-test('125 percent zoom scales the fitted page by 1.25', async ({ page }) => {
-  await page.setViewportSize({ width: 1000, height: 600 });
+test('the expand button opens a zoomable view of the image', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/?folder=unit-a&content=kit-a');
-  const firstPaper = page.locator('.viewer .paper').first();
-  await expect(firstPaper).toBeVisible();
-  await expect(page.locator('.viewer .reader-image-frame.is-loading')).toHaveCount(0);
-  const before = await firstPaper.boundingBox();
-  expect(before).not.toBeNull();
-  await page.getByRole('button', { name: '放大', exact: true }).click();
-  await expect(page.getByRole('button', { name: /目前縮放 125%/ })).toBeVisible();
-  const after = await firstPaper.boundingBox();
-  expect(after).not.toBeNull();
-  expect(after!.width / before!.width).toBeCloseTo(1.25, 1);
-  expect(after!.height / before!.height).toBeCloseTo(1.25, 1);
+  await expect(page.locator('.viewer .paper')).toBeVisible();
+  // Zoom lives in the enlarged view (and pinch), not in a toolbar under the stage.
+  await expect(page.getByRole('button', { name: '放大', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: '放大檢視圖片' }).click();
+  const zoom = page.locator('#image-dialog');
+  await expect(zoom).toBeVisible();
+  await expect(zoom.getByText('100%')).toBeVisible();
+  await zoom.getByRole('button', { name: '放大圖片', exact: true }).click();
+  await expect(zoom.getByText('150%')).toBeVisible();
+  await zoom.getByRole('button', { name: '關閉放大圖片' }).click();
+  await expect(zoom).toHaveCount(0);
 });
 
 test('thumbnail toggle exposes every page and can open a page beyond the sixth', async ({ page }) => {
@@ -177,22 +175,11 @@ test('image enlargement fits the tablet viewport and zoomed images remain scroll
   await expect(dialog).toHaveCount(0);
 });
 
-test('reader pickers use compact search fields and describe their searchable contents', async ({ page }, testInfo) => {
+test('the unit picker uses a compact search field and describes its searchable contents', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/?folder=unit-a&content=kit-a');
-  await page.getByRole('button', { name: '選擇房型文件' }).click();
-  const documents = page.getByRole('dialog', { name: '選擇房型文件' });
-  const documentSearch = documents.getByRole('searchbox', { name: '搜尋文件' });
-  await expect(documentSearch).toHaveAttribute('placeholder', '搜尋文件名稱，例如平面圖或效果圖');
-  const documentHeight = await documents.locator('.library-filter').evaluate((el) => el.getBoundingClientRect().height);
-  expect(documentHeight).toBeGreaterThanOrEqual(44);
-  expect(documentHeight).toBeLessThanOrEqual(56);
-  await expect(documents.locator('.library-filter')).toHaveCSS('flex-direction', 'row');
-  await expect(documents).toHaveCSS('opacity', '1');
-  await page.screenshot({ path: testInfo.outputPath('document-picker.png') });
-  await documentSearch.fill('平面圖');
-  await expect(documents.locator('.document-list button')).toHaveCount(1);
-  await documents.getByRole('button', { name: '關閉文件列表' }).click();
+  // Pages are picked from the thumbnail list; the separate document picker button is gone.
+  await expect(page.getByRole('button', { name: '選擇房型文件' })).toHaveCount(0);
   await page.getByRole('button', { name: '換個單位' }).click();
   const browse = page.getByRole('dialog', { name: '今天想看看哪個家？' });
   const unitSearch = browse.getByRole('searchbox', { name: '搜尋單位資料' });
@@ -209,8 +196,8 @@ test('reader has one shopping entry and makes the thumbnail list discoverable', 
   await page.goto('/?folder=unit-a&content=kit-a');
   await expect(page.getByRole('button', { name: '看看家具' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '查看相關產品', exact: true })).toBeVisible();
-  // Designer review: the dock hint is gone so the corner tabs have more room.
-  await expect(page.getByText('想看看哪個角落？')).toHaveCount(0);
+  // Figma frame 14: the dock opens with the hint, then the corner tabs.
+  await expect(page.getByText('輕點切換，也可以左右滑動')).toBeVisible();
   await expect(page.getByText('上下滑動查看更多')).toHaveCount(0);
   await page.getByRole('button', { name: '顯示頁面縮圖' }).click();
   await expect(page.getByText('上下滑動查看更多')).toBeVisible();

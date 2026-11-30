@@ -31,7 +31,7 @@ import {
 import { api } from '@/lib/client';
 import { prefetchContent } from '@/lib/content-prefetch';
 import { switchedContentUrl } from '@/lib/catalog-navigation';
-import { switchLibraryReturn } from '@/lib/library-return-state';
+import { clearLibraryReturn, switchLibraryReturn } from '@/lib/library-return-state';
 import { useCatalogSession } from '@/hooks/use-catalog-session';
 import { useCatalogData } from '@/hooks/use-catalog-data';
 import { FolderCacheButton } from '../folder-cache-button';
@@ -448,7 +448,19 @@ export function CatalogApp() {
       {data &&
         activeContentId &&
         (current ? (
-          <Viewer key={activeContentId} content={current} data={data} close={closeContent} switchFolder={switchFolder} openContent={openContent} />
+          <Viewer
+            key={activeContentId}
+            content={current}
+            data={data}
+            close={closeContent}
+            switchFolder={switchFolder}
+            openContent={openContent}
+            goHome={() => {
+              // Home means the homepage itself, not the dialog the unit was opened from.
+              try { clearLibraryReturn(window.sessionStorage); } catch { /* Storage is optional. */ }
+              switchFolder('');
+            }}
+          />
         ) : (
           <Modal title="內容未能開啟" close={closeContent}>
             <Empty title="內容不存在、已下架或未發布" />

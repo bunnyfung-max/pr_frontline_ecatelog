@@ -165,3 +165,116 @@
     max-width: none;
   }
 }
+
+/* ── Room display, matched to Figma frame 14 (家具展示) ── */
+/* viewer-enhancements.css loads after this file, so these rules carry one extra class. */
+/* Header: 首頁 + 換個單位 as white pills. */
+.ecat .viewer.viewer-shell.source-shell .showcase-tools { gap: 12px; }
+.ecat .viewer.viewer-shell.source-shell :is(.viewer-home, .viewer-back) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 16.5px;
+  border: 0.5px solid #ccc;
+  border-radius: 32.5px;
+  background: #fff;
+  color: #292f39;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.ecat .viewer.viewer-shell.source-shell :is(.viewer-home, .viewer-back) svg { display: inline-block; width: 18px; height: 18px; }
+
+/* Renderings fill the stage edge to edge. */
+.ecat .viewer.viewer-shell.source-shell .is-photograph .page-spread,
+.ecat .viewer.viewer-shell.source-shell .is-photograph .paper {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.ecat .viewer.viewer-shell.source-shell .is-photograph .paper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ecat .viewer.viewer-shell.source-shell .is-photograph .paper :is(.paper-type-badge, .paper-number) { display: none; }
+.ecat .viewer.viewer-shell.source-shell .is-photograph::after {
+  display: block;
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(0deg, #0f1d15a6 0%, #0f1d1500 38%, #0f1d1500 74%, #0f1d1533 100%);
+}
+
+/* Caption: "LET'S EXPLORE YOUR HOME / name / 一起看看，家的每個角落". */
+.ecat .viewer.viewer-shell.source-shell .is-photograph .showcase-caption {
+  left: 32px;
+  bottom: 32px;
+  max-width: 55%;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  text-shadow: 0 1px 8px #20272033;
+}
+.ecat .viewer.viewer-shell.source-shell .is-photograph .showcase-caption p {
+  margin: 0 0 11px;
+  font: 12px/14px Arial, sans-serif;
+  letter-spacing: 2px;
+}
+.ecat .viewer.viewer-shell.source-shell .is-photograph .showcase-caption strong {
+  display: block;
+  margin: 0 0 11px;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 42px;
+}
+.ecat .viewer.viewer-shell.source-shell .is-photograph .showcase-caption > span {
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+/* Back pill segments separated by thin rules. */
+.ecat .viewer.viewer-shell.source-shell .viewer-stage-back {
+  padding: 14px 18px;
+  border: 1px solid #ffffffcc;
+  border-radius: 41px;
+  background: #fbfcf5eb;
+  color: #292f39;
+  font-size: 16px;
+  line-height: 18px;
+}
+.ecat .viewer.viewer-shell.source-shell .viewer-stage-back-part { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+/* Dock: hint, then fixed-width corner tabs (they no longer stretch across). */
+.ecat .viewer.viewer-shell.source-shell .source-dock-intro { flex: 0 0 200px; white-space: nowrap; }
+.ecat .viewer.viewer-shell.source-shell .source-dock-intro strong { font-size: 20px; font-weight: 400; line-height: 22px; }
+.ecat .viewer.viewer-shell.source-shell .source-dock-intro span { font-size: 16px; line-height: 18px; color: #737a80; }
+.ecat .viewer.viewer-shell.source-shell .source-category {
+  flex: 0 0 224px;
+  width: 224px;
+  min-width: 0;
+  height: 76px;
+  gap: 8px;
+  padding: 7px;
+  border-color: #ccc;
+  border-radius: 12px;
+}
+.ecat .viewer.viewer-shell.source-shell .source-category.is-current { border-color: #a8d694; background: #eaf5e5; }
+.ecat .viewer.viewer-shell.source-shell .source-category img { width: 66px; height: 60px; flex: 0 0 66px; border-radius: 8px; object-fit: cover; }
+.ecat .viewer.viewer-shell.source-shell .source-category strong { font-size: 16px; font-weight: 400; }
+.ecat .viewer.viewer-shell.source-shell .source-category.is-current strong { color: #52a74d; font-weight: 500; }
+.ecat .viewer.viewer-shell.source-shell .source-category small { font: 12px/12px Arial, sans-serif; color: #737a80; }
+@media (max-width: 1100px) {
+  .ecat .viewer.viewer-shell.source-shell .source-dock-intro { display: none; }
+  .ecat .viewer.viewer-shell.source-shell .source-category { flex-basis: 200px; width: 200px; }
+}

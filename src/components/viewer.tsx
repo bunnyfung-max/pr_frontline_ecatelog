@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom';
 import {
   ChevronLeft,
   ChevronRight,
+  House,
+  LayoutGrid,
   Maximize2,
   QrCode,
   Tag,
@@ -15,7 +17,7 @@ import {
 } from 'lucide-react';
 import './viewer-enhancements.css';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import type { Catalog, Content } from '@/lib/types';
+import type { Catalog, Content, Folder } from '@/lib/types';
 import { activeOffer, byOrder, folderLabel } from '@/lib/catalog';
 import { assetUrl } from '@/lib/client';
 import { contentPreviewRef } from '@/lib/content-display';
@@ -53,23 +55,32 @@ function showcaseCornerId(label: string, salesKit: boolean) {
   return 'render';
 }
 
+/** "‹ 屋苑 ｜ 房型" segments for the back pill, without repeating the folder. */
+function backLabelParts(name: string, parent?: Folder) {
+  const parts = name.split(/\s*[｜|]\s*/).filter(Boolean);
+  const place = parent ? folderLabel(parent) : '';
+  return place && !name.includes(place) ? [place, ...parts] : parts;
+}
+
 export function Viewer({
   content,
   data,
   close,
   switchFolder,
   openContent,
+  goHome,
   previewOrientation,
 }: {
   content: Content;
   data: Catalog;
   close: () => void;
+  goHome?: () => void;
   switchFolder?: (folderId: string) => void;
   openContent?: (contentId: string) => void;
   previewOrientation?: 'landscape' | 'portrait';
 }) {
   const [landscape, setLandscape] = useState(true);
-  const [layoutMode, setLayoutMode] = useState<'auto' | 'single' | 'double'>('auto');
+  const [layoutMode] = useState<'auto' | 'single' | 'double'>('single');
   const [page, setPage] = useState(1);
   const [panel, setPanel] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<ProductSelection | null>(null);
@@ -326,6 +337,10 @@ export function Viewer({
     }).filter((corner) => content.salesKit || corner.count > 0);
   }, [leaves, content.salesKit, resolveAssetUrl]);
   const activeCorner = current ? showcaseCornerId(current.label, Boolean(content.salesKit)) : '';
+  // Renderings fill the stage like the design; plans and product sheets stay whole.
+  const showcasePhoto =
+    photoCaptionVisible ||
+    (current?.kind === 'image' && pages.length === 1 && scale === 1 && Boolean(content.salesKit) && activeCorner === 'render');
   const ContentHeading = previewOrientation ? 'h2' : 'h1';
   const handleClose = () => {
     closeRef.current();
@@ -372,6 +387,12 @@ export function Viewer({
           </div>
         </div>
         <div className="showcase-tools">
+          {goHome && !previewOrientation && (
+            <button type="button" className="subtle viewer-home" onClick={goHome}>
+              <House size={18} aria-hidden="true" />
+              首頁
+            </button>
+          )}
           {switchFolder && !previewOrientation && (
             <button
               type="button"
@@ -380,13 +401,14 @@ export function Viewer({
               aria-controls="browse"
               onClick={() => setSheet('browse')}
             >
+              <LayoutGrid size={18} aria-hidden="true" />
               換個單位
             </button>
           )}
         </div>
       </header>
       <div className="viewer-body">
-        <section ref={stageRef} className={`reader-area viewer-stage source-stage housing-viewer${photoCaptionVisible ? ' is-photograph' : ''}`} aria-label="展示內容">
+        <section ref={stageRef} className={`reader-area viewer-stage source-stage housing-viewer${showcasePhoto ? ' is-photograph' : ''}`} aria-label="展示內容">
           <div className="reader-scroll reader-pinch housing-canvas" ref={pinchRef}>
             {current && current.kind !== 'link' ? (
               <div
@@ -448,21 +470,20 @@ export function Viewer({
           )}
           <button type="button" ref={returnButtonRef} className="source-title viewer-stage-back" onClick={handleClose} aria-label={`返回目錄：${content.name}`} title={content.name}>
             <ChevronLeft size={16} aria-hidden="true" />
-            {/* Design: "‹ 屋苑 | 房型" — the pill itself is the way back. */}
-            {(() => {
-              const parent = data.folders.find((folder) => folder.id === content.folderId);
-              return parent ? (
-                <>
-                  <span>{folderLabel(parent)}</span>
-                  <i className="viewer-stage-back-divider" aria-hidden="true" />
-                </>
-              ) : null;
-            })()}
-            <span>{content.name}</span>
+            {/* Design: "‹ 屋苑 | 房型" — the pill itself is the way back. Names often
+                already carry the estate ("屯門｜Novoland｜370呎"), so don't repeat it. */}
+            {backLabelParts(content.name, data.folders.find((folder) => folder.id === content.folderId)).map((part, index) => (
+              <span key={`${index}-${part}`} className="viewer-stage-back-part">
+                {index > 0 && <i className="viewer-stage-back-divider" aria-hidden="true" />}
+                {part}
+              </span>
+            ))}
           </button>
-          {photoCaptionVisible && (
-            <div className="source-caption" aria-hidden="true">
+          {showcasePhoto && (
+            <div className="source-caption showcase-caption" aria-hidden="true">
+              <p>LET’S EXPLORE YOUR HOME</p>
               <strong>{content.name}</strong>
+              <span>一起看看，家的每個角落</span>
             </div>
           )}
           {leaves.length > 1 && leaves.length <= 12 && (
@@ -540,6 +561,10 @@ export function Viewer({
             {!previewOrientation && (
               <>
                 <div className="source-dock-main">
+                <p className="showcase-prompt source-dock-intro">
+                  <strong>想看看哪個角落？</strong>
+                  <span>輕點切換，也可以左右滑動</span>
+                </p>
                 <div className="showcase-corners source-category-list">
                   {corners.map((corner) => (
                     <button
@@ -570,27 +595,15 @@ export function Viewer({
                   </button>
                 )}
                 </div>
-                <div className="viewer-reader-controls">
-                {leaves.length > 1 && (
-                  <button type="button" className="viewer-mode-button" aria-haspopup="dialog" aria-controls="browse" onClick={() => setSheet('documents')}>
-                    選擇房型文件
-                  </button>
+                {visiblePdfs.length > 0 && (
+                  <div className="viewer-reader-controls">
+                    {visiblePdfs.map((pdf) => (
+                      <a className="viewer-pdf-link" key={pdf.ref} href={resolveAssetUrl(pdf.ref)} target="_blank" rel="noopener noreferrer">
+                        開啟原 PDF{visiblePdfs.length > 1 ? `：${pdf.label}` : ''} <ExternalLink size={14} />
+                      </a>
+                    ))}
+                  </div>
                 )}
-                <div className="viewer-layout-controls" role="group" aria-label="頁面顯示模式">
-                  <button type="button" className="viewer-mode-button viewer-single-page" title="切換至單頁，放大閱讀內容" aria-pressed={!horizontal} onClick={() => setLayoutMode('single')}>單頁</button>
-                  <button type="button" className="viewer-mode-button" aria-pressed={horizontal} onClick={() => setLayoutMode('double')}>雙頁</button>
-                </div>
-                {visiblePdfs.map((pdf) => (
-                  <a className="viewer-pdf-link" key={pdf.ref} href={resolveAssetUrl(pdf.ref)} target="_blank" rel="noopener noreferrer">
-                    開啟原 PDF{visiblePdfs.length > 1 ? `：${pdf.label}` : ''} <ExternalLink size={14} />
-                  </a>
-                ))}
-                <div className="zoom-controls" role="group" aria-label="展示內容縮放">
-                  <button type="button" className="icon-btn" aria-label="縮小" disabled={scale <= 1} onClick={() => setScale(scale - 0.25)}><Minus size={18} /></button>
-                  <button type="button" className="viewer-zoom-reset" onClick={() => setScale(1)} aria-label={`目前縮放 ${Math.round(scale * 100)}%，重設縮放`}>{Math.round(scale * 100)}%</button>
-                  <button type="button" className="icon-btn" aria-label="放大" disabled={scale >= 3} onClick={() => setScale(scale + 0.25)}><Plus size={18} /></button>
-                </div>
-                </div>
               </>
             )}
         </div>
