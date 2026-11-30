@@ -1,0 +1,147 @@
+/*
+ * Designer review fixes (Figma "E-catelog —— 視覺還原" comments, 2026-11-16).
+ * Loaded last so each fix wins over the earlier layered stylesheets.
+ */
+
+/* Login: focus ring in the brand's light green, never the browser blue. */
+.ecat.entry-root .login-field input:focus,
+.ecat.entry-root .login-field input:focus-visible {
+  outline: none;
+  border-color: #9fd38f;
+  box-shadow: 0 0 0 3px #50b74726;
+  background: #fff;
+}
+
+/* Category chips: Figma icon sizes in a 28px box; brand uses the tilted tag glyph. */
+.ecat .scope-chips button,
+.ecat #library-dialog[data-mode=scope] .browse-tabs button {
+  flex: none;
+  width: auto;
+  padding-inline: 16px;
+  white-space: nowrap;
+}
+.ecat .scope-chips button::before,
+.ecat #library-dialog[data-mode=scope] .browse-tabs button > img {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  background-size: auto;
+  object-fit: none;
+}
+.ecat .scope-chips button[data-category='product']::before { background-size: 26px 26px; }
+.ecat .scope-chips button[data-category='colour']::before { background-size: 19px 19px; }
+.ecat .scope-chips button[data-category='style']::before { background-size: 28px 28px; }
+.ecat .scope-chips button[data-category='estate']::before { background-size: 17.5px 19.3px; }
+.ecat #library-dialog[data-mode=scope] .browse-tabs button > img { object-fit: contain; padding: 1px; }
+.ecat .scope-chips .scope-brand-icon,
+.ecat #library-dialog[data-mode=scope] .browse-tabs .scope-brand-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.ecat .scope-chips .scope-brand-icon img,
+.ecat #library-dialog[data-mode=scope] .browse-tabs .scope-brand-icon img {
+  width: 21px;
+  height: 22px;
+  transform: rotate(-40deg);
+}
+.ecat .scope-chips button[aria-pressed='true'] .scope-brand-icon img,
+.ecat #library-dialog[data-mode=scope] .browse-tabs button[aria-pressed='true'] .scope-brand-icon img {
+  filter: brightness(0) invert(1);
+}
+
+/* Folder cards: every folder with content has its own colour; empty ones are grey and inert. */
+.ecat .search-home .folder-tile.folder-tile.folder-tile[data-tone='sky'] { --pocket-hi: #dcecf0; --pocket-lo: #b5d6df; color: #2f5560; }
+.ecat .search-home .folder-tile.folder-tile.folder-tile[data-tone='lilac'] { --pocket-hi: #ebe4f6; --pocket-lo: #d2c5ea; color: #4f4568; }
+.ecat .frontline-browser.search-home .folder-tile[data-tone='sky'] { color: #2f5560; }
+.ecat .frontline-browser.search-home .folder-tile[data-tone='sky'] .folio-shadow { background: #3d6f7a20; }
+.ecat .frontline-browser.search-home .folder-tile[data-tone='sky'] .page-back { background: #cfe3e8; }
+.ecat .frontline-browser.search-home .folder-tile[data-tone='sky'] .page-middle { background: #eef6f8; }
+.ecat .frontline-browser.search-home .folder-tile[data-tone='sky'] .folio-art .pop-cover > :is(strong, small) { color: #6f97a1; }
+.ecat .frontline-browser.search-home .folder-tile[data-tone='lilac'] { color: #4f4568; }
+.ecat .frontline-browser.search-home .folder-tile[data-tone='lilac'] .folio-shadow { background: #5d4f8020; }
+.ecat .frontline-browser.search-home .folder-tile[data-tone='lilac'] .page-back { background: #ddd3ef; }
+.ecat .frontline-browser.search-home .folder-tile[data-tone='lilac'] .page-middle { background: #f4f0fa; }
+.ecat .frontline-browser.search-home .folder-tile:disabled { cursor: default; pointer-events: none; }
+.ecat .frontline-browser.search-home .folder-tile:disabled .folio-art { filter: saturate(0.15); opacity: 0.85; }
+.ecat .search-home .folder-tile:disabled > .directory-arrow {
+  background: #ffffff36;
+  box-shadow: none;
+  color: #98a08f;
+  font-size: 15px;
+}
+
+/* Five root folders still fit one row on a 1280px tablet, so subtitles have room. */
+@media (min-width: 1101px) {
+  .ecat .search-home .folder-card-grid[data-folder-count='5'] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .ecat .search-home .folder-card-grid[data-folder-count='5'] .directory-entry.folder-tile { max-width: 232px; }
+}
+.ecat .search-home .folder-tile .directory-copy small { white-space: nowrap; }
+
+/* Case cards: at most two lines of subtitle; the filter that matched is a tag. */
+.ecat #library-dialog[data-mode] .case-card p.case-summary,
+.ecat #browse[data-sheet] .case-card p.case-summary {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+.ecat .case-card .case-summary-part,
+.ecat #library-dialog .case-summary-part {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ecat .case-card .scope-card-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.ecat .case-card .scope-card-tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 3px 9px;
+  border: 0.5px solid #50b747;
+  border-radius: 999px;
+  background: #eaf5e5;
+  color: #2c712e;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Room display: back pill reads "‹ 屋苑 | 房型" as in the design. */
+.ecat .viewer.viewer-shell .viewer-stage-back { gap: 8px; }
+.ecat .viewer.viewer-shell .viewer-stage-back-divider {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  background: #c9cec4;
+}
+
+/* Product list: names without sizes, two lines at most. */
+.ecat .shopping-panel .eshop-product-card h3,
+.ecat .shopping-panel .related-product-copy h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* One price colour across the whole platform. */
+.ecat .eshop-product-price:not(.muted),
+.ecat .product-detail-price strong { color: #ed7b20; }
+
+/* Keyboard: when the search box scrolls into view, leave a little room above it. */
+.ecat .search-home input[type='search'] { scroll-margin-top: 24px; }

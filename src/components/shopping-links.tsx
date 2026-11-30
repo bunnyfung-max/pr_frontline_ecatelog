@@ -139,7 +139,8 @@ function EshopProductCards({
               <div className="mini-image"><Thumb src={product.image} fallbackLabel={product.brand || '產品'} /></div>
             )}
             <div className="related-product-copy">
-              <h3>{product.title}</h3>
+              {/* Size belongs in the detail view; the list only needs a short name. */}
+              <h3 title={product.title}>{splitProductTitleDimensions(product.title).displayTitle}</h3>
               <small>{product.brand}</small>
               <div className="eshop-product-price-row">
                 {loading ? (

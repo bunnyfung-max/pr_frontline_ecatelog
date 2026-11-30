@@ -4,7 +4,9 @@
  */
 export function splitProductTitleDimensions(title: string): { displayTitle: string; dimensions?: string } {
   const value = String.raw`\d+(?:[.,]\d+)?`;
-  const axesAfter = String.raw`${value}\s*W\s*[x×*]\s*${value}\s*D\s*[x×*]\s*${value}\s*H(?:\s*(?:mm|cm))?`;
+  // A labelled axis may list alternatives, e.g. "920/1549D" for an extendable depth.
+  const span = String.raw`${value}(?:\s*[/／]\s*${value})*`;
+  const axesAfter = String.raw`${span}\s*W\s*[x×*]\s*${span}\s*D\s*[x×*]\s*${span}\s*H(?:\s*(?:mm|cm))?`;
   const axesBefore = String.raw`W\s*${value}\s*[x×*]\s*D\s*${value}\s*[x×*]\s*H\s*${value}(?:\s*(?:mm|cm))?`;
   const unitAtEnd = String.raw`${value}\s*[x×*]\s*${value}(?:\s*[x×*]\s*${value})?\s*(?:mm|cm)`;
   const pattern = new RegExp(String.raw`(?<![A-Za-z0-9.,])(?:${axesAfter}|${axesBefore}|${unitAtEnd})(?=$|[\s,，;；|/()（）\[\]–—-])`, 'gi');

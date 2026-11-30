@@ -232,9 +232,9 @@
 }
 
 /* Fixed text slots: the <button> grid item doesn't grow with its content, so reserve
-   room for two title lines and three summary lines inside a taller min-height. */
+   room for two title lines and the two summary lines inside a taller min-height. */
 .ecat #browse[data-sheet='browse'] .case-grid .case-card {
-  min-height: 366px;
+  min-height: 348px;
 }
 
 .ecat #browse[data-sheet='browse'] .case-card h3 {
@@ -243,8 +243,8 @@
 }
 
 .ecat #browse[data-sheet='browse'] .case-card p {
-  height: 4.5em;
-  -webkit-line-clamp: 3;
+  display: block;
+  height: 3em;
 }
 
 .ecat #browse[data-sheet='browse'] .case-card .case-go {
@@ -275,7 +275,7 @@
   }
 
   .ecat #browse[data-sheet='browse'] .case-grid .case-card {
-    min-height: 312px;
+    min-height: 296px;
     padding: 8px;
   }
 

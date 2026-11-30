@@ -45,7 +45,8 @@ test('selected filter cards retain the filter label and a distinct linked produc
     initialView: { request, childId: '', directoryQuery: '', scopeQuery: '', selectedValue: '梳化', searchInput: '' },
     onClose: () => {}, onNavigate: () => {}, onOpen: () => {}, onScope: () => {},
   }));
-  assert.match(html, /篩選 · 梳化/);
+  // The matched filter shows as a tag so staff can see why the card is listed.
+  assert.match(html, /<span class="scope-card-tag">梳化<\/span>/);
   assert.match(html, /商品 · 多功能茶几/);
 });
 

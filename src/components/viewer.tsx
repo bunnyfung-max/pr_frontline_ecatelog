@@ -16,7 +16,7 @@ import {
 import './viewer-enhancements.css';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { Catalog, Content } from '@/lib/types';
-import { activeOffer, byOrder } from '@/lib/catalog';
+import { activeOffer, byOrder, folderLabel } from '@/lib/catalog';
 import { assetUrl } from '@/lib/client';
 import { contentPreviewRef } from '@/lib/content-display';
 import {
@@ -85,6 +85,16 @@ export function Viewer({
   const returnButtonRef = useRef<HTMLButtonElement>(null);
   const shoppingButtonRef = useRef<HTMLButtonElement>(null);
   const panelCloseRef = useRef<HTMLButtonElement>(null);
+  const stageRef = useRef<HTMLElement>(null);
+  const [stageHeight, setStageHeight] = useState(0);
+  // The product panel overlays the photo only; it must not run over the corner tabs below.
+  useEffect(() => {
+    const node = stageRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver(() => setStageHeight(node.offsetHeight));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const productFocusKeyRef = useRef<string | null>(null);
   const thumbnailsRef = useRef<HTMLElement>(null);
   closeRef.current = close;
@@ -376,7 +386,7 @@ export function Viewer({
         </div>
       </header>
       <div className="viewer-body">
-        <section className={`reader-area viewer-stage source-stage housing-viewer${photoCaptionVisible ? ' is-photograph' : ''}`} aria-label="展示內容">
+        <section ref={stageRef} className={`reader-area viewer-stage source-stage housing-viewer${photoCaptionVisible ? ' is-photograph' : ''}`} aria-label="展示內容">
           <div className="reader-scroll reader-pinch housing-canvas" ref={pinchRef}>
             {current && current.kind !== 'link' ? (
               <div
@@ -438,7 +448,17 @@ export function Viewer({
           )}
           <button type="button" ref={returnButtonRef} className="source-title viewer-stage-back" onClick={handleClose} aria-label={`返回目錄：${content.name}`} title={content.name}>
             <ChevronLeft size={16} aria-hidden="true" />
-            <span>返回目錄 · {content.name}</span>
+            {/* Design: "‹ 屋苑 | 房型" — the pill itself is the way back. */}
+            {(() => {
+              const parent = data.folders.find((folder) => folder.id === content.folderId);
+              return parent ? (
+                <>
+                  <span>{folderLabel(parent)}</span>
+                  <i className="viewer-stage-back-divider" aria-hidden="true" />
+                </>
+              ) : null;
+            })()}
+            <span>{content.name}</span>
           </button>
           {photoCaptionVisible && (
             <div className="source-caption" aria-hidden="true">
@@ -520,10 +540,6 @@ export function Viewer({
             {!previewOrientation && (
               <>
                 <div className="source-dock-main">
-                <p className="showcase-prompt source-dock-intro">
-                  <strong>想看看哪個角落？</strong>
-                  <span>輕點切換，選「單頁」看清細節</span>
-                </p>
                 <div className="showcase-corners source-category-list">
                   {corners.map((corner) => (
                     <button
@@ -579,7 +595,7 @@ export function Viewer({
             )}
         </div>
         {panel && (
-          <aside className="shopping-panel" id="shopping-panel">
+          <aside className="shopping-panel" id="shopping-panel" style={stageHeight && orientationLandscape ? { maxHeight: stageHeight } : undefined}>
             <div className="panel-heading">
               <div>
                 <span className="eyebrow">SHOP THE IDEAS</span>

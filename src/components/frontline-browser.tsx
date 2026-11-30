@@ -6,7 +6,6 @@ import {
   ChevronRight,
   Folder as FolderIcon,
   Search,
-  Tag,
   X,
 } from "lucide-react";
 import type { Catalog, Content, Folder, Scene } from "@/lib/types";
@@ -36,10 +35,13 @@ import { ShowcaseLibrary, type LibraryRequest } from "./showcase-sheets";
 import { EmptyState } from "./empty-state";
 import { clearLibraryReturn, loadLibraryReturn, saveLibraryReturn, type LibraryViewState } from "@/lib/library-return-state";
 
-function folioTone(id: string) {
+// Designer review: each folder keeps its own colour; grey is reserved for empty folders.
+function folioTone(id: string, hasContent = true) {
+  if (!hasContent) return "muted";
   if (id === "tmf" || id.startsWith("tmf-")) return "apricot";
   if (id === "creator" || id.startsWith("creator")) return "sand";
-  if (id === "pop" || id.startsWith("pop-") || id === "scenes") return "muted";
+  if (id === "pop" || id.startsWith("pop-")) return "sky";
+  if (id === "scenes") return "lilac";
   return "mint";
 }
 
@@ -296,12 +298,12 @@ export function FrontlineBrowser({
           folderPublishedContents(data, f.id).length +
           (f.id === "scenes" ? data.scenes.filter((s) => s.active).length : 0);
         const countLabel = hasContent
-          ? `${childFolders} 個資料夾 · ${availableContents} 項內容${childFolders ? "（含下層）" : ""}`
+          ? `${childFolders} 個資料夾 · ${availableContents} 項內容`
           : "暫無內容";
         return (
           <button
             className={`directory-entry${cards ? " folder-tile" : ""}${cards && hasContent ? " folder-tile-ready" : ""}${cards && !hasContent ? " folder-tile-empty" : ""}`}
-            data-tone={folioTone(f.id)}
+            data-tone={folioTone(f.id, hasContent)}
             key={f.id}
             disabled={cards && !hasContent}
             onClick={() => {
@@ -333,7 +335,7 @@ export function FrontlineBrowser({
             </span>
             {cards ? (
               <span className="directory-arrow" aria-hidden="true">
-                <ChevronRight size={16} />
+                {hasContent ? <ChevronRight size={16} /> : "—"}
               </span>
             ) : (
               <ChevronRight size={18} aria-hidden="true" />
@@ -497,6 +499,11 @@ export function FrontlineBrowser({
             <input
               ref={inputRef}
               value={input}
+              onFocus={(e) => {
+                // Tablet keyboards cover the lower half; keep the box and chips in view.
+                const box = e.currentTarget;
+                window.setTimeout(() => box.scrollIntoView({ block: "start", behavior: "smooth" }), 300);
+              }}
               onChange={(e) => {
                 const value = e.target.value;
                 if (!home) pendingQueryRef.current = composeSearchQuery(activeCategory, value);
@@ -559,7 +566,11 @@ export function FrontlineBrowser({
                   }
                   onClick={() => setLibrary({ mode: "scope", scope: category })}
                 >
-                  {category === "brand" && <Tag className="scope-brand-icon" size={22} strokeWidth={1.5} aria-hidden="true" />}
+                  {category === "brand" && (
+                    <span className="scope-brand-icon" aria-hidden="true">
+                      <img src="/frontline/figma/brandGlyph.svg" alt="" />
+                    </span>
+                  )}
                   {SEARCH_CATEGORY_LABEL[category]}
                 </button>
               ))}

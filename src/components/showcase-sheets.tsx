@@ -11,12 +11,7 @@ import {
 } from "react";
 import {
   ArrowUpRight,
-  Building2,
-  ChevronLeft,
   ChevronRight,
-  Folder as FolderIcon,
-  House,
-  Tag,
   X,
 } from "lucide-react";
 import type { Catalog, Content, Folder, Product, Scene } from "@/lib/types";
@@ -39,6 +34,7 @@ import { contentPreviewRef } from "@/lib/content-display";
 import { prefetchContent } from "@/lib/content-prefetch";
 import { ContentShoppingLinks } from "./shopping-links";
 import { estateNamesForFolder } from "@/lib/housing-estate";
+import { splitProductTitleDimensions } from "@/lib/product-title-dimensions";
 import { EmptyState } from "./empty-state";
 import type { LibraryRequest, LibraryViewState } from "@/lib/library-return-state";
 import { productBrowseValues, productTagsForContent } from "@/lib/product-browse";
@@ -66,23 +62,12 @@ const estateValues = (data: Catalog, content: Content) => estateNamesForFolder(d
 
 function ScrollStrip({ label, children, directory = false }: { label: string; children: React.ReactNode; directory?: boolean }) {
   const ref = useRef<HTMLElement>(null);
-  const [edges, setEdges] = useState({ before: false, after: false });
-  const update = () => {
-    const node = ref.current;
-    if (node) {
-      const before = node.scrollLeft > 1;
-      const after = node.scrollLeft + node.clientWidth < node.scrollWidth - 1;
-      setEdges((previous) => previous.before === before && previous.after === after ? previous : { before, after });
-    }
-  };
   useEffect(() => {
     const node = ref.current;
-    if (!node) return;
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(node);
+    if (!node || !directory) return;
+    // Let a mouse wheel scroll the folder tabs sideways; touch users swipe.
     const onWheel = (event: WheelEvent) => {
-      if (!directory || event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
       const factor = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? node.clientWidth : 1;
       const next = Math.max(0, Math.min(node.scrollWidth - node.clientWidth, node.scrollLeft + event.deltaY * factor));
       if (Math.abs(next - node.scrollLeft) < 1) return;
@@ -90,17 +75,11 @@ function ScrollStrip({ label, children, directory = false }: { label: string; ch
       event.preventDefault();
     };
     node.addEventListener("wheel", onWheel, { passive: false });
-    return () => {
-      observer.disconnect();
-      node.removeEventListener("wheel", onWheel);
-    };
-  }, [children, directory]);
-  const scroll = (direction: number) => ref.current?.scrollBy({ left: direction * Math.max(180, ref.current.clientWidth * 0.7), behavior: "smooth" });
+    return () => node.removeEventListener("wheel", onWheel);
+  }, [directory]);
   return (
     <div className={directory ? "directory-tabs-wrap" : "scope-options-wrap"}>
-      {!directory && <button type="button" className="scope-scroll-arrow" aria-label={`向左查看${label}`} disabled={!edges.before} onClick={() => scroll(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>}
-      <nav className={directory ? "library-tabs housing-folder-tabs" : "browse-options"} aria-label={label} ref={ref} onScroll={update}>{children}</nav>
-      {!directory && <button type="button" className="scope-scroll-arrow" aria-label={`向右查看${label}`} disabled={!edges.after} onClick={() => scroll(1)}><ChevronRight size={18} aria-hidden="true" /></button>}
+      <nav className={directory ? "library-tabs housing-folder-tabs" : "browse-options"} aria-label={label} ref={ref}>{children}</nav>
     </div>
   );
 }
@@ -112,7 +91,8 @@ function coverOf(content: Content) {
 
 function linkedProductNames(data: Catalog, content: Content) {
   const productNames = [
-    ...(content.eshopProducts ?? []).map((product) => product.title),
+    // Card subtitles name the products; sizes belong in the product detail.
+    ...(content.eshopProducts ?? []).map((product) => splitProductTitleDimensions(product.title).displayTitle),
     ...(content.productIds ?? []).map((id) => data.products.find((product) => product.id === id)?.name ?? ""),
   ].map((name) => name.trim()).filter(Boolean);
   const names: string[] = [];
@@ -204,7 +184,7 @@ function CaseCards({
             </h3>
             {evidence.length || matchLabel ? (
               <div className={`scope-card-details${productHint ? " has-product-hint" : ""}`}>
-                {matchLabel && <span className="scope-card-line">篩選 · {matchLabel}</span>}
+                {matchLabel && <span className="scope-card-tag">{matchLabel}</span>}
                 {productHint && <span className="scope-card-line" title={productHint}>商品 · {productHint}</span>}
                 {evidence.map((reason) => (
                   <span
@@ -220,9 +200,18 @@ function CaseCards({
                 ))}
               </div>
             ) : (
-              <p className="case-summary">{contentSummary(data, content).split(" · ").map((part, index) => (
-                <span className="case-summary-part" key={`${part}-${index}`}>{index > 0 && <span className="case-summary-separator" aria-hidden="true"> · </span>}{part}</span>
-              ))}</p>
+              <p className="case-summary">
+                {/* Two lines at most: where it is, then which products it shows. */}
+                {(() => {
+                  const [first, ...rest] = contentSummary(data, content).split(" · ");
+                  return (
+                    <>
+                      <span className="case-summary-part">{first}</span>
+                      {rest.length > 0 && <span className="case-summary-part">{rest.join("、")}</span>}
+                    </>
+                  );
+                })()}
+              </p>
             )}
             <span className="case-go">
               <span>查看資料</span>
@@ -590,35 +579,18 @@ export function ShowcaseLibrary({
                   aria-pressed={activeFolder?.id === folder.id}
                   onClick={() => selectFolder(folder.id)}
                 >
-                  <FolderIcon
-                    className="housing-folder-icon"
-                    aria-hidden="true"
-                  />
                   <span>全部</span>
                 </button>
-                {children.map((child) => {
-                  const Icon = /private|public|私人|公居/.test(
-                    `${child.id} ${child.name}`,
-                  )
-                    ? Building2
-                    : House;
-                  return (
-                    <button
-                      key={child.id}
-                      type="button"
-                      aria-pressed={activePath.some(
-                        (item) => item.id === child.id,
-                      )}
-                      onClick={() => selectFolder(child.id)}
-                    >
-                      <Icon
-                        className="housing-folder-icon"
-                        aria-hidden="true"
-                      />
-                      <span>{folderLabel(child)}</span>
-                    </button>
-                  );
-                })}
+                {children.map((child) => (
+                  <button
+                    key={child.id}
+                    type="button"
+                    aria-pressed={activePath.some((item) => item.id === child.id)}
+                    onClick={() => selectFolder(child.id)}
+                  >
+                    <span>{folderLabel(child)}</span>
+                  </button>
+                ))}
               </ScrollStrip>
             )}
             <form
@@ -663,14 +635,7 @@ export function ShowcaseLibrary({
             <>
               <p className="library-count" role="status">
                 {directoryItems.length + directoryScenes.length} 項資料
-                {directoryQuery.trim()
-                  ? "符合搜尋"
-                  : activeFolder &&
-                      data.folders.some(
-                        (item) => item.parentId === activeFolder.id,
-                      )
-                    ? "（包括下層目錄）"
-                    : ""}
+                {directoryQuery.trim() ? "符合搜尋" : ""}
               </p>
               <CaseCards
                 data={data}
@@ -758,7 +723,7 @@ export function ShowcaseLibrary({
           </div>
           <div className="browse-toolbar">
             <nav className="library-tabs browse-tabs" aria-label="資料分類">
-              {SCOPE_ORDER.map((item) => (
+              {SCOPE_ORDER.filter((item) => item !== "estate" || scope === "estate").map((item) => (
                 <button
                   key={item}
                   type="button"
@@ -769,7 +734,11 @@ export function ShowcaseLibrary({
                     onScope(item);
                   }}
                 >
-                  {item === "brand" ? <Tag className="scope-brand-icon" size={24} strokeWidth={1.5} aria-hidden="true" /> : <img src={`/frontline/figma/${SCOPE_ICONS[item]}.svg`} alt="" />}
+                  {item === "brand" ? (
+                    <span className="scope-brand-icon" aria-hidden="true"><img src="/frontline/figma/brandGlyph.svg" alt="" /></span>
+                  ) : (
+                    <img src={`/frontline/figma/${SCOPE_ICONS[item]}.svg`} alt="" />
+                  )}
                   {SEARCH_CATEGORY_LABEL[item]}
                 </button>
               ))}

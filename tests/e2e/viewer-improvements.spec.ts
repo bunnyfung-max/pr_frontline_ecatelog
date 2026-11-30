@@ -209,7 +209,8 @@ test('reader has one shopping entry and makes the thumbnail list discoverable', 
   await page.goto('/?folder=unit-a&content=kit-a');
   await expect(page.getByRole('button', { name: '看看家具' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '查看相關產品', exact: true })).toBeVisible();
-  await expect(page.getByText('輕點切換，選「單頁」看清細節')).toBeVisible();
+  // Designer review: the dock hint is gone so the corner tabs have more room.
+  await expect(page.getByText('想看看哪個角落？')).toHaveCount(0);
   await expect(page.getByText('上下滑動查看更多')).toHaveCount(0);
   await page.getByRole('button', { name: '顯示頁面縮圖' }).click();
   await expect(page.getByText('上下滑動查看更多')).toBeVisible();

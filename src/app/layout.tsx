@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Noto_Sans_TC } from 'next/font/google';
 import './globals.css';
 import './frontline-search.css';
@@ -9,6 +9,7 @@ import '../components/search-ux.css';
 import '../styles/ecat/popup-size.css';
 import '../components/directory-rail.css';
 import '../styles/ecat/empty-states.css';
+import '../styles/ecat/designer-review.css';
 
 const notoSansTC = Noto_Sans_TC({
   subsets: ['latin'],
@@ -34,6 +35,12 @@ export const metadata: Metadata = {
       nosnippet: true,
     },
   },
+};
+// Shrink the layout when the on-screen keyboard opens, so it never covers search results.
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  interactiveWidget: 'resizes-content',
 };
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

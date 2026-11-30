@@ -6,7 +6,10 @@ test('tablet category browsing keeps filters visible and limits estate choices',
   const dialog = page.locator('#library-dialog');
   const box = await dialog.boundingBox();
   expect(box).toMatchObject({ width: 1200, height: 752 });
-  await expect(dialog.getByRole('button', { name: '向右查看選擇產品' })).toBeVisible();
+  // Designer review: no arrow buttons; the filter strip scrolls by swipe.
+  const strip = dialog.getByRole('navigation', { name: '選擇產品' });
+  expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX !== 'visible')).toBe(true);
+  await expect(dialog.locator('.browse-tabs').getByRole('button', { name: '屋苑', exact: true })).toHaveCount(0);
   await dialog.getByRole('button', { name: /收納 2/ }).click();
   await dialog.getByRole('searchbox', { name: '搜尋產品' }).fill('絕對沒有這個項目');
   await expect(dialog.locator('.scope-active-filter')).toContainText('收納');
@@ -14,7 +17,9 @@ test('tablet category browsing keeps filters visible and limits estate choices',
   await dialog.getByRole('button', { name: '清除已選' }).click();
   await expect(dialog.locator('.scope-active-filter')).not.toContainText('收納');
   await dialog.getByRole('button', { name: '清除搜尋' }).click();
-  await dialog.getByRole('button', { name: '屋苑', exact: true }).click();
+  // 屋苑 is browsed from its own homepage chip, not from the product filters.
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: '屋苑', exact: true }).click();
   await expect(dialog.getByRole('button', { name: /示例屋苑 A/ })).toBeVisible();
   const options = dialog.getByRole('navigation', { name: '選擇屋苑' });
   await expect(options.getByRole('button', { name: /POP 展示/ })).toHaveCount(0);

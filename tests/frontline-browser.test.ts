@@ -75,7 +75,7 @@ test("root counts include published descendants and active scene entries only", 
   const html = render(data);
   assert.ok(
     html.includes(
-      "<strong>POP 展示</strong><small>4 個資料夾 · 2 項內容（含下層）</small>",
+      "<strong>POP 展示</strong><small>4 個資料夾 · 2 項內容</small>",
     ),
   );
   assert.ok(
@@ -92,7 +92,7 @@ test("folder browsing highlights folders with content and mutes empty ones", () 
   assert.equal((html.match(/folder-tile-empty/g) || []).length, 1);
   assert.ok(
     html.includes(
-      "<strong>私人屋苑</strong><small>2 個資料夾 · 2 項內容（含下層）</small>",
+      "<strong>私人屋苑</strong><small>2 個資料夾 · 2 項內容</small>",
     ),
   );
   assert.ok(
@@ -151,7 +151,7 @@ test("folder content counts include published descendants but exclude drafts and
   );
   assert.ok(
     render(data, "housing").includes(
-      "<strong>私人屋苑</strong><small>2 個資料夾 · 4 項內容（含下層）</small>",
+      "<strong>私人屋苑</strong><small>2 個資料夾 · 4 項內容</small>",
     ),
   );
 });
