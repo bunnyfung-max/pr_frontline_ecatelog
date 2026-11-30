@@ -145,3 +145,23 @@
 
 /* Keyboard: when the search box scrolls into view, leave a little room above it. */
 .ecat .search-home input[type='search'] { scroll-margin-top: 24px; }
+
+/* Card dialogs: the design is four cards per row. Cap the frame so wide screens
+   don't fit five or six; below 900px the existing two-column layout applies. */
+@media (min-width: 901px) {
+  .ecat #library-dialog[open][data-mode],
+  .ecat .viewer.viewer-shell #browse[open][data-sheet='browse'] {
+    left: 50%;
+    right: auto;
+    width: min(1200px, calc(100vw - 80px));
+    transform: translateX(-50%);
+  }
+  .ecat #library-dialog[data-mode] .case-grid,
+  .ecat #browse[data-sheet='browse'] .case-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ecat #library-dialog[data-mode] .case-grid > .case-card,
+  .ecat #browse[data-sheet='browse'] .case-grid > .case-card {
+    max-width: none;
+  }
+}
