@@ -4,7 +4,9 @@ import { createPortal } from 'react-dom';
 import {
   ChevronLeft,
   ChevronRight,
+  Columns2,
   House,
+  RectangleHorizontal,
   LayoutGrid,
   Maximize2,
   QrCode,
@@ -79,7 +81,8 @@ export function Viewer({
   previewOrientation?: 'landscape' | 'portrait';
 }) {
   const [landscape, setLandscape] = useState(true);
-  const [layoutMode] = useState<'auto' | 'single' | 'double'>('single');
+  // One page at a time by default (Figma frame 14); staff can show two side by side.
+  const [layoutMode, setLayoutMode] = useState<'auto' | 'single' | 'double'>('single');
   const [page, setPage] = useState(1);
   const [panel, setPanel] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<ProductSelection | null>(null);
@@ -340,11 +343,13 @@ export function Viewer({
   const activeCorner = current ? showcaseCornerId(current.label, Boolean(content.salesKit)) : '';
   // Every image or PDF page is shown whole on the dark stage with the caption; a tap on
   // the photo hides the caption when staff want the picture alone. Videos keep their controls clear.
-  const showcasePhoto =
-    pages.length === 1 &&
+  const showcaseCaption =
     scale === 1 &&
-    !current?.failed &&
-    (current?.kind === 'image' || current?.kind === 'pdf');
+    pages.length > 0 &&
+    pages.every((n) => !leaves[n - 1]?.failed && (leaves[n - 1]?.kind === 'image' || leaves[n - 1]?.kind === 'pdf'));
+  // A single page fills the stage; two pages keep their spread layout but share the
+  // dark stage and caption.
+  const showcasePhoto = showcaseCaption && pages.length === 1;
   const captionParts = backLabelParts(content.name);
   const ContentHeading = previewOrientation ? 'h2' : 'h1';
   const handleClose = () => {
@@ -413,7 +418,7 @@ export function Viewer({
         </div>
       </header>
       <div className="viewer-body">
-        <section ref={stageRef} className={`reader-area viewer-stage source-stage housing-viewer${showcasePhoto ? ' is-photograph' : ''}${overlaysHidden && !panel && !thumbnails ? ' overlays-hidden' : ''}`} aria-label="展示內容">
+        <section ref={stageRef} className={`reader-area viewer-stage source-stage housing-viewer${showcasePhoto ? ' is-photograph' : ''}${showcaseCaption ? ' has-caption' : ''}${overlaysHidden && !panel && !thumbnails ? ' overlays-hidden' : ''}`} aria-label="展示內容">
           <div
             className="reader-scroll reader-pinch housing-canvas"
             ref={pinchRef}
@@ -482,11 +487,25 @@ export function Viewer({
               <div className="empty">尚未上載檔案。</div>
             )}
           </div>
-          {current?.kind === 'image' && (
-            <button type="button" className="round image-expand" aria-label="放大檢視圖片" aria-haspopup="dialog" aria-controls="image-dialog" onClick={() => setSheet('zoom')}>
-              <Maximize2 size={18} />
-            </button>
-          )}
+          <div className="stage-corner-tools">
+            {orientationLandscape && leaves.length > 1 && !previewOrientation && (
+              <button
+                type="button"
+                className="round page-mode-toggle"
+                aria-pressed={horizontal}
+                aria-label={horizontal ? '改為一次顯示一張' : '一次顯示兩張'}
+                title={horizontal ? '一次顯示一張' : '一次顯示兩張'}
+                onClick={() => setLayoutMode(horizontal ? 'single' : 'double')}
+              >
+                {horizontal ? <RectangleHorizontal size={18} /> : <Columns2 size={18} />}
+              </button>
+            )}
+            {current?.kind === 'image' && (
+              <button type="button" className="round image-expand" aria-label="放大檢視圖片" aria-haspopup="dialog" aria-controls="image-dialog" onClick={() => setSheet('zoom')}>
+                <Maximize2 size={18} />
+              </button>
+            )}
+          </div>
           <button type="button" ref={returnButtonRef} className="source-title viewer-stage-back" onClick={handleClose} aria-label={`返回目錄：${content.name}`} title={content.name}>
             <ChevronLeft size={16} aria-hidden="true" />
             {/* Design: "‹ 屋苑 | 房型" — the pill itself is the way back. Names often
@@ -498,7 +517,7 @@ export function Viewer({
               </span>
             ))}
           </button>
-          {showcasePhoto && (
+          {showcaseCaption && (
             <div className="source-caption showcase-caption" aria-hidden="true">
               <p>LET’S EXPLORE YOUR HOME</p>
               {/* Design: "NOVO LAND 兩房" — the place large, the unit type smaller beside it. */}

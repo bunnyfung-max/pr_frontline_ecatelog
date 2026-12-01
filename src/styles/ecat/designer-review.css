@@ -188,7 +188,7 @@
 
 /* Photos are shown whole on a dark grey stage, so any margin around them
    still gives the white caption enough contrast. */
-.ecat .viewer.viewer-shell.source-shell .viewer-stage.is-photograph { background: #3b3f3d; }
+.ecat .viewer.viewer-shell.source-shell .viewer-stage.has-caption { background: #3b3f3d; }
 .ecat .viewer.viewer-shell.source-shell .is-photograph .page-spread,
 .ecat .viewer.viewer-shell.source-shell .is-photograph .paper {
   width: 100%;
@@ -207,7 +207,7 @@
   object-fit: contain;
 }
 .ecat .viewer.viewer-shell.source-shell .is-photograph .paper :is(.paper-type-badge, .paper-number) { display: none; }
-.ecat .viewer.viewer-shell.source-shell .is-photograph::after {
+.ecat .viewer.viewer-shell.source-shell .has-caption::after {
   display: block;
   content: '';
   position: absolute;
@@ -218,7 +218,7 @@
 }
 
 /* Caption: "LET'S EXPLORE YOUR HOME / name / 一起看看，家的每個角落". */
-.ecat .viewer.viewer-shell.source-shell .is-photograph .showcase-caption {
+.ecat .viewer.viewer-shell.source-shell .has-caption .showcase-caption {
   left: 32px;
   bottom: 32px;
   max-width: 55%;
@@ -228,19 +228,19 @@
   color: #fff;
   text-shadow: 0 1px 8px #20272033;
 }
-.ecat .viewer.viewer-shell.source-shell .is-photograph .showcase-caption p {
+.ecat .viewer.viewer-shell.source-shell .has-caption .showcase-caption p {
   margin: 0 0 11px;
   font: 12px/14px Arial, sans-serif;
   letter-spacing: 2px;
 }
-.ecat .viewer.viewer-shell.source-shell .is-photograph .showcase-caption strong {
+.ecat .viewer.viewer-shell.source-shell .has-caption .showcase-caption strong {
   display: block;
   margin: 0 0 11px;
   font-size: 36px;
   font-weight: 400;
   line-height: 42px;
 }
-.ecat .viewer.viewer-shell.source-shell .is-photograph .showcase-caption > span {
+.ecat .viewer.viewer-shell.source-shell .has-caption .showcase-caption > span {
   font-size: 14px;
   letter-spacing: 0.5px;
 }
@@ -280,7 +280,7 @@
   .ecat .viewer.viewer-shell.source-shell .source-dock-intro { display: none; }
   .ecat .viewer.viewer-shell.source-shell .source-category { flex-basis: 200px; width: 200px; }
 }
-.ecat .viewer.viewer-shell.source-shell .is-photograph .showcase-caption strong small {
+.ecat .viewer.viewer-shell.source-shell .has-caption .showcase-caption strong small {
   margin-left: 10px;
   font-size: 20px;
   line-height: 22px;
@@ -288,14 +288,35 @@
 }
 
 /* Tap the photo to see it clean: everything layered over the stage fades out. */
-.ecat .viewer.viewer-shell.source-shell .viewer-stage :is(.image-expand, .viewer-stage-back, .source-caption, .source-dots, .shopping-toggle, .page-controls) {
+.ecat .viewer.viewer-shell.source-shell .viewer-stage :is(.stage-corner-tools, .viewer-stage-back, .source-caption, .source-dots, .shopping-toggle, .page-controls) {
   transition: opacity 0.2s ease, visibility 0s;
 }
 /* visibility also takes the hidden controls out of keyboard focus. */
-.ecat .viewer.viewer-shell.source-shell .viewer-stage.overlays-hidden :is(.image-expand, .viewer-stage-back, .source-caption, .source-dots, .shopping-toggle, .page-controls) {
+.ecat .viewer.viewer-shell.source-shell .viewer-stage.overlays-hidden :is(.stage-corner-tools, .viewer-stage-back, .source-caption, .source-dots, .shopping-toggle, .page-controls) {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition: opacity 0.2s ease, visibility 0s 0.2s;
 }
 .ecat .viewer.viewer-shell.source-shell .viewer-stage.overlays-hidden::after { opacity: 0; }
+
+/* Top-right corner: show-two-pages toggle beside the expand button. */
+.ecat .viewer.viewer-shell.source-shell .stage-corner-tools {
+  position: absolute;
+  z-index: 5;
+  top: 18px;
+  right: 20px;
+  display: flex;
+  gap: 10px;
+}
+.ecat .viewer.viewer-shell.source-shell .stage-corner-tools > .round {
+  position: static;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  background: #fff;
+}
+.ecat .viewer.viewer-shell.source-shell .stage-corner-tools > .page-mode-toggle[aria-pressed='true'] {
+  background: #eaf5e5;
+  color: #2c712e;
+}
