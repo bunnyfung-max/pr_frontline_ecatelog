@@ -35,14 +35,11 @@ import { ShowcaseLibrary, type LibraryRequest } from "./showcase-sheets";
 import { EmptyState } from "./empty-state";
 import { clearLibraryReturn, loadLibraryReturn, saveLibraryReturn, type LibraryViewState } from "@/lib/library-return-state";
 
-// Designer review: each folder keeps its own colour; grey is reserved for empty folders.
-function folioTone(id: string, hasContent = true) {
-  if (!hasContent) return "muted";
-  if (id === "tmf" || id.startsWith("tmf-")) return "apricot";
-  if (id === "creator" || id.startsWith("creator")) return "sand";
-  if (id === "pop" || id.startsWith("pop-")) return "sky";
-  if (id === "scenes") return "lilac";
-  return "mint";
+// Designer review: folders with content take green, orange, beige in display order
+// (repeating); grey is only for folders with nothing to show.
+const FOLIO_TONES = ["mint", "apricot", "sand"] as const;
+function folioTone(readyIndex: number, hasContent: boolean) {
+  return hasContent ? FOLIO_TONES[readyIndex % FOLIO_TONES.length] : "muted";
 }
 
 function FolioArt({ id }: { id: string }) {
@@ -303,7 +300,10 @@ export function FrontlineBrowser({
         return (
           <button
             className={`directory-entry${cards ? " folder-tile" : ""}${cards && hasContent ? " folder-tile-ready" : ""}${cards && !hasContent ? " folder-tile-empty" : ""}`}
-            data-tone={folioTone(f.id, hasContent)}
+            data-tone={folioTone(
+              items.slice(0, index).filter((item) => folderHasBrowseableContent(data, item.id)).length,
+              hasContent,
+            )}
             key={f.id}
             disabled={cards && !hasContent}
             onClick={() => {

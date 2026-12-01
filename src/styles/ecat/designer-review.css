@@ -54,18 +54,18 @@
   filter: brightness(0) invert(1);
 }
 
-/* Folder cards: every folder with content has its own colour; empty ones are grey and inert. */
-.ecat .search-home .folder-tile.folder-tile.folder-tile[data-tone='sky'] { --pocket-hi: #dcecf0; --pocket-lo: #b5d6df; color: #2f5560; }
-.ecat .search-home .folder-tile.folder-tile.folder-tile[data-tone='lilac'] { --pocket-hi: #ebe4f6; --pocket-lo: #d2c5ea; color: #4f4568; }
-.ecat .frontline-browser.search-home .folder-tile[data-tone='sky'] { color: #2f5560; }
-.ecat .frontline-browser.search-home .folder-tile[data-tone='sky'] .folio-shadow { background: #3d6f7a20; }
-.ecat .frontline-browser.search-home .folder-tile[data-tone='sky'] .page-back { background: #cfe3e8; }
-.ecat .frontline-browser.search-home .folder-tile[data-tone='sky'] .page-middle { background: #eef6f8; }
-.ecat .frontline-browser.search-home .folder-tile[data-tone='sky'] .folio-art .pop-cover > :is(strong, small) { color: #6f97a1; }
-.ecat .frontline-browser.search-home .folder-tile[data-tone='lilac'] { color: #4f4568; }
-.ecat .frontline-browser.search-home .folder-tile[data-tone='lilac'] .folio-shadow { background: #5d4f8020; }
-.ecat .frontline-browser.search-home .folder-tile[data-tone='lilac'] .page-back { background: #ddd3ef; }
-.ecat .frontline-browser.search-home .folder-tile[data-tone='lilac'] .page-middle { background: #f4f0fa; }
+/* Folder cards: colour follows display order (green, orange, beige); empty ones are grey and inert. */
+/* The front sheet follows the same colour, whichever folder lands in that position. */
+.ecat .frontline-browser.search-home .folder-tile[data-tone] .folio-art :is(.tmf-cover, .creator-cover, .pop-cover, .page-front:not(.housing-cover)) {
+  background: var(--front-sheet);
+  color: #fffbee;
+}
+.ecat .frontline-browser.search-home .folder-tile[data-tone] .folio-art :is(.tmf-cover, .creator-cover, .pop-cover) > :is(strong, small) { color: #fffbee; }
+.ecat .frontline-browser.search-home .folder-tile[data-tone='mint'] { --front-sheet: #7b9a76; }
+.ecat .frontline-browser.search-home .folder-tile[data-tone='apricot'] { --front-sheet: linear-gradient(131.76deg, #d87727 0.1%, #eb9c56 99.9%); }
+.ecat .frontline-browser.search-home .folder-tile[data-tone='sand'] { --front-sheet: #729c54; }
+.ecat .frontline-browser.search-home .folder-tile[data-tone='muted'] { --front-sheet: linear-gradient(126.84deg, #e1e7da 0.5%, #d4ddca 100.5%); }
+.ecat .frontline-browser.search-home .folder-tile[data-tone='muted'] .folio-art :is(.tmf-cover, .creator-cover, .pop-cover) > :is(strong, small) { color: #a1ae95; }
 .ecat .frontline-browser.search-home .folder-tile:disabled { cursor: default; pointer-events: none; }
 .ecat .frontline-browser.search-home .folder-tile:disabled .folio-art { filter: saturate(0.15); opacity: 0.85; }
 .ecat .search-home .folder-tile:disabled > .directory-arrow {
