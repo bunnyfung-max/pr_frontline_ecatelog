@@ -27,7 +27,6 @@ import {
   readerLeaves,
   readerSpread,
   previousReaderPage,
-  showPhotoCaption,
   type ReaderLeaf,
 } from '@/lib/sales-kit';
 import { useContentAssetCache } from '@/hooks/use-content-cache';
@@ -257,7 +256,6 @@ export function Viewer({
     resetKey: `${content.id}:${reload}:${assets.map((asset) => asset.ref).join('\0')}`,
   });
   const { scale, setScale, targetRef: pinchRef } = usePinchZoom(page);
-  const photoCaptionVisible = showPhotoCaption(content, current, pages, scale);
   const spreadRef = useRef<HTMLDivElement>(null);
   const scaleRef = useRef(scale);
   scaleRef.current = scale;
@@ -340,19 +338,13 @@ export function Viewer({
     }).filter((corner) => content.salesKit || corner.count > 0);
   }, [leaves, content.salesKit, resolveAssetUrl]);
   const activeCorner = current ? showcaseCornerId(current.label, Boolean(content.salesKit)) : '';
-  // Renderings fill the stage like the design; plans, posters and product sheets stay whole.
-  // Outside a Sales Kit there is no rendering slot, so a landscape photo counts as one.
-  const [landscapeRef, setLandscapeRef] = useState('');
-  const measurePhoto = () => {
-    const img = stageRef.current?.querySelector<HTMLImageElement>('.paper img.reader-media');
-    if (img?.naturalWidth && img.naturalWidth >= img.naturalHeight * 1.2) setLandscapeRef(current?.ref ?? '');
-  };
+  // Every image or PDF page is shown whole on the dark stage with the caption; a tap on
+  // the photo hides the caption when staff want the picture alone. Videos keep their controls clear.
   const showcasePhoto =
-    photoCaptionVisible ||
-    (current?.kind === 'image' &&
-      pages.length === 1 &&
-      scale === 1 &&
-      (content.salesKit ? activeCorner === 'render' : landscapeRef === current.ref));
+    pages.length === 1 &&
+    scale === 1 &&
+    !current?.failed &&
+    (current?.kind === 'image' || current?.kind === 'pdf');
   const captionParts = backLabelParts(content.name);
   const ContentHeading = previewOrientation ? 'h2' : 'h1';
   const handleClose = () => {
@@ -468,10 +460,7 @@ export function Viewer({
                           heroSrc={previewRef ? resolveAssetUrl(previewRef) : ''}
                           resolveAssetUrl={resolveAssetUrl}
                           onRetry={() => setReload((k) => k + 1)}
-                          onMediaReady={() => {
-                            setScale(1);
-                            measurePhoto();
-                          }}
+                          onMediaReady={() => setScale(1)}
                         />
                         <span className="paper-type-badge">{FILE_KIND_LABEL[leaf.kind]}</span>
                         <span className="paper-number">{n}</span>
