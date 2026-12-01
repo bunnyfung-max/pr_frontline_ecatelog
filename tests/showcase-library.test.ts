@@ -32,7 +32,7 @@ test('directory card summaries use distinct linked product names instead of repe
   assert.doesNotMatch(summary, /特色家居|空間 · 配置 · 資料/);
 });
 
-test('selected filter cards retain the filter label and a distinct linked product hint', () => {
+test('selected filter cards keep the filter tag and fall back to the first linked product', () => {
   const data = initialCatalog(true);
   const template = data.contents.find((item) => item.id === 'kit-a')!;
   data.contents = [{
@@ -47,7 +47,29 @@ test('selected filter cards retain the filter label and a distinct linked produc
   }));
   // The matched filter shows as a tag so staff can see why the card is listed.
   assert.match(html, /<span class="scope-card-tag">梳化<\/span>/);
-  assert.match(html, /商品 · 多功能茶几/);
+  // No linked product is a 梳化, so the card names the first one, with its brand.
+  assert.match(html, /RIVO · 多功能茶几/);
+});
+
+test('selected filter cards name the matching product with its brand and without its size', () => {
+  const data = initialCatalog(true);
+  const template = data.contents.find((item) => item.id === 'kit-a')!;
+  data.contents = [{
+    ...template, id: 'filter-wardrobe-card', folderId: 'housing', name: '上水｜彩石邨｜2-3人單位',
+    tags: ['衣櫃'],
+    eshopProducts: [
+      { ...template.eshopProducts[0], brand: 'CHEERS', title: 'CHEERS 三座位梳化 1905W x 813D x 1003Hmm' },
+      { ...template.eshopProducts[0], brand: 'Red Apple 紅蘋果', title: 'Red Apple 紅蘋果 T9216-1.2T 雙趟門衣櫃1200W x 600D x 2160Hmm - 白色' },
+    ],
+  }];
+  const request: LibraryRequest = { mode: 'scope', scope: 'product' };
+  const html = renderToStaticMarkup(createElement(ShowcaseLibrary, {
+    data, request,
+    initialView: { request, childId: '', directoryQuery: '', scopeQuery: '', selectedValue: '衣櫃', searchInput: '' },
+    onClose: () => {}, onNavigate: () => {}, onOpen: () => {}, onScope: () => {},
+  }));
+  const line = html.match(/class="scope-card-line scope-card-product"[^>]*>([^<]*)</)?.[1];
+  assert.equal(line, 'Red Apple 紅蘋果 · T9216-1.2T 雙趟門衣櫃');
 });
 
 test('a restored directory opens at its previous child and search text', () => {

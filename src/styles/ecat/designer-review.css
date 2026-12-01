@@ -320,3 +320,15 @@
   background: #eaf5e5;
   color: #2c712e;
 }
+
+/* Filtered cards: the matching product (brand · name) under the filter tag, up to two lines. */
+.ecat #library-dialog[data-mode] .has-product-hint .scope-card-line.scope-card-product {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  color: #292f39;
+  font-size: 13px;
+  line-height: 1.45;
+}

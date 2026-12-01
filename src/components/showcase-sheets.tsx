@@ -107,6 +107,32 @@ function linkedProductNames(data: Catalog, content: Content) {
   return names;
 }
 
+/**
+ * The linked product a selected filter is about, written "品牌 · 名稱" without size.
+ * e.g. filter 衣櫃 → "Red Apple 紅蘋果 · T9216-1.2T 雙趟門衣櫃". Falls back to the
+ * first linked product so the card still says what is inside.
+ */
+function filterProductHint(data: Catalog, content: Content, label: string) {
+  const products = [
+    ...(content.eshopProducts ?? []).map((product) => ({ brand: product.brand, name: product.title, extra: "" })),
+    ...(content.productIds ?? []).flatMap((id) => {
+      const product = data.products.find((item) => item.id === id);
+      return product ? [{ brand: product.brand, name: product.name, extra: `${product.colour} ${product.style}` }] : [];
+    }),
+  ].filter((product) => product.name.trim());
+  if (!products.length) return undefined;
+  const needle = normalized(label);
+  const matches = products.filter((product) =>
+    normalized(`${product.brand} ${product.name} ${product.extra}`).includes(needle),
+  );
+  const pick = matches[0] ?? products[0];
+  let name = splitProductTitleDimensions(pick.name).displayTitle.replace(/\s+-\s+[^-]*$/, "");
+  const brand = pick.brand.trim();
+  if (brand && normalized(name).startsWith(normalized(brand))) name = name.slice(brand.length).trim();
+  const more = matches.length > 1 ? ` 等 ${matches.length} 件` : "";
+  return `${brand ? `${brand} · ` : ""}${name}${more}`;
+}
+
 function contentSummary(data: Catalog, content: Content) {
   const place = trail(data.folders, content.folderId)
     .map(folderLabel)
@@ -145,12 +171,7 @@ function CaseCards({
         const cover = coverOf(content);
         const planOnly =
           !content.salesKit && /平面圖|floor.?plan/i.test(content.name);
-        const productHint = matchLabel
-          ? linkedProductNames(data, content).find((name) => {
-              const label = normalized(matchLabel);
-              return label && !normalized(name).includes(label);
-            })
-          : undefined;
+        const productHint = matchLabel ? filterProductHint(data, content, matchLabel) : undefined;
         const evidence =
           reasons
             ?.get(content.id)
@@ -185,7 +206,7 @@ function CaseCards({
             {evidence.length || matchLabel ? (
               <div className={`scope-card-details${productHint ? " has-product-hint" : ""}`}>
                 {matchLabel && <span className="scope-card-tag">{matchLabel}</span>}
-                {productHint && <span className="scope-card-line" title={productHint}>商品 · {productHint}</span>}
+                {productHint && <span className="scope-card-line scope-card-product" title={productHint}>{productHint}</span>}
                 {evidence.map((reason) => (
                   <span
                     className="scope-card-line"
