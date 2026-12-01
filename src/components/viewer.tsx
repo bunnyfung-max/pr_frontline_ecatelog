@@ -8,7 +8,6 @@ import {
   House,
   RectangleHorizontal,
   LayoutGrid,
-  Maximize2,
   QrCode,
   Tag,
   X,
@@ -503,11 +502,6 @@ export function Viewer({
                 onClick={() => setLayoutMode(horizontal ? 'single' : 'double')}
               >
                 {horizontal ? <RectangleHorizontal size={18} /> : <Columns2 size={18} />}
-              </button>
-            )}
-            {current?.kind === 'image' && (
-              <button type="button" className="round image-expand" aria-label="放大檢視圖片" aria-haspopup="dialog" aria-controls="image-dialog" onClick={() => setSheet('zoom')}>
-                <Maximize2 size={18} />
               </button>
             )}
           </div>

@@ -15,20 +15,19 @@ test('the showroom shows one page at a time and next/previous stay symmetric', a
   await expect(papers).toHaveAttribute('data-page', String(start + 1));
 });
 
-test('the expand button opens a zoomable view of the image', async ({ page }) => {
+test('the showroom zooms with two fingers instead of an expand button', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'touch is simulated through the Chrome DevTools protocol');
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/?folder=unit-a&content=kit-a');
   await expect(page.locator('.viewer .paper')).toBeVisible();
-  // Zoom lives in the enlarged view (and pinch), not in a toolbar under the stage.
-  await expect(page.getByRole('button', { name: '放大', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: '放大檢視圖片' }).click();
-  const zoom = page.locator('#image-dialog');
-  await expect(zoom).toBeVisible();
-  await expect(zoom.getByText('100%')).toBeVisible();
-  await zoom.getByRole('button', { name: '放大圖片', exact: true }).click();
-  await expect(zoom.getByText('150%')).toBeVisible();
-  await zoom.getByRole('button', { name: '關閉放大圖片' }).click();
-  await expect(zoom).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '放大檢視圖片' })).toHaveCount(0);
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: [number, number][]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+  await touch('touchStart', [[600, 400], [700, 400]]);
+  for (let step = 1; step <= 5; step++) await touch('touchMove', [[600 - step * 10, 400], [700 + step * 10, 400]]);
+  await expect(page.locator('.viewer .housing-canvas')).toHaveClass(/is-zoomed/);
+  await touch('touchEnd', []);
 });
 
 test('thumbnail toggle exposes every page and can open a page beyond the sixth', async ({ page }) => {
@@ -124,55 +123,6 @@ test('single-product detail uses live prices, preserves purchase links and retur
   await detail.getByRole('button', { name: '返回產品列表' }).click();
   await expect(detail).toHaveCount(0);
   await expect(page.getByRole('button', { name: `查看 ${second.title} 詳情`, exact: true })).toBeFocused();
-});
-
-test('image enlargement fits the tablet viewport and zoomed images remain scrollable', async ({ page }, testInfo) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/?folder=unit-a&content=kit-a');
-  await page.getByRole('button', { name: '放大檢視圖片' }).click();
-  const dialog = page.getByRole('dialog', { name: '放大檢視圖片' });
-  const canvas = dialog.locator('.housing-zoom-canvas');
-  const image = canvas.locator('img');
-  await expect(dialog).toBeVisible();
-  await expect(image).toHaveCSS('object-fit', 'contain');
-  await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
-  const fit = await canvas.evaluate((el) => {
-    const image = el.querySelector('img')!;
-    const canvas = el.getBoundingClientRect();
-    const picture = image.getBoundingClientRect();
-    return { canvas: { width: canvas.width, height: canvas.height }, image: { width: picture.width, height: picture.height }, scroll: { width: el.scrollWidth, height: el.scrollHeight, clientWidth: el.clientWidth, clientHeight: el.clientHeight } };
-  });
-  expect(fit.image.width).toBeLessThanOrEqual(fit.canvas.width + 1);
-  expect(fit.image.height).toBeLessThanOrEqual(fit.canvas.height + 1);
-  expect(fit.scroll.width).toBeLessThanOrEqual(fit.scroll.clientWidth + 1);
-  expect(fit.scroll.height).toBeLessThanOrEqual(fit.scroll.clientHeight + 1);
-  await page.screenshot({ path: testInfo.outputPath('fit-100.png') });
-  await expect(dialog.getByRole('button', { name: '縮小圖片' })).toBeDisabled();
-  await dialog.getByRole('button', { name: '放大圖片', exact: true }).click();
-  await expect(dialog.getByText('150%', { exact: true })).toBeVisible();
-  await page.screenshot({ path: testInfo.outputPath('zoom-150.png') });
-  const zoomed = await canvas.evaluate((el) => {
-    const image = el.querySelector('img')!.getBoundingClientRect();
-    return { width: el.scrollWidth, height: el.scrollHeight, clientWidth: el.clientWidth, clientHeight: el.clientHeight, left: el.scrollLeft, top: el.scrollTop, imageWidth: image.width, imageHeight: image.height };
-  });
-  expect(zoomed.imageWidth / fit.image.width).toBeCloseTo(1.5, 1);
-  expect(zoomed.imageHeight / fit.image.height).toBeCloseTo(1.5, 1);
-  expect(zoomed.width > zoomed.clientWidth || zoomed.height > zoomed.clientHeight).toBe(true);
-  if (zoomed.width > zoomed.clientWidth) expect(zoomed.left).toBeCloseTo((zoomed.width - zoomed.clientWidth) / 2, 0);
-  if (zoomed.height > zoomed.clientHeight) expect(zoomed.top).toBeCloseTo((zoomed.height - zoomed.clientHeight) / 2, 0);
-  const edges = await canvas.evaluate((el) => {
-    el.scrollTo({ left: el.scrollWidth, top: el.scrollHeight, behavior: 'instant' });
-    const end = { left: el.scrollLeft, top: el.scrollTop };
-    el.scrollTo({ left: 0, top: 0, behavior: 'instant' });
-    return { end, start: { left: el.scrollLeft, top: el.scrollTop } };
-  });
-  if (zoomed.width > zoomed.clientWidth) expect(edges.end.left).toBeGreaterThan(0);
-  if (zoomed.height > zoomed.clientHeight) expect(edges.end.top).toBeGreaterThan(0);
-  expect(edges.start).toEqual({ left: 0, top: 0 });
-  await dialog.getByRole('button', { name: '縮小圖片' }).click();
-  await expect(dialog.getByText('100%', { exact: true })).toBeVisible();
-  await dialog.getByRole('button', { name: '關閉放大圖片' }).click();
-  await expect(dialog).toHaveCount(0);
 });
 
 test('the unit picker uses a compact search field and describes its searchable contents', async ({ page }, testInfo) => {
