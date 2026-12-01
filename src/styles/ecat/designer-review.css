@@ -373,3 +373,5 @@ html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-category .showca
 html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-category strong { font-size: 13px; }
 html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-category small { margin-top: 2px; font-size: 9px; line-height: 9px; }
 html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-thumbnails { flex-basis: 32px; width: 32px; height: 32px; }
+/* Once zoomed in, one finger can drag the picture in any direction. */
+.ecat .viewer.viewer-shell .housing-canvas.reader-pinch.is-zoomed { touch-action: pan-x pan-y; }

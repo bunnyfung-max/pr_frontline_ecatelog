@@ -425,7 +425,7 @@ export function Viewer({
       <div className="viewer-body">
         <section ref={stageRef} className={`reader-area viewer-stage source-stage housing-viewer${showcasePhoto ? ' is-photograph' : ''}${showcaseCaption ? ' has-caption' : ''}${overlaysHidden && !panel && !thumbnails ? ' overlays-hidden' : ''}`} aria-label="展示內容">
           <div
-            className="reader-scroll reader-pinch housing-canvas"
+            className={`reader-scroll reader-pinch housing-canvas${scale > 1 ? ' is-zoomed' : ''}`}
             ref={pinchRef}
             onPointerDown={(event) => {
               tapStart.current = { x: event.clientX, y: event.clientY };
