@@ -256,7 +256,7 @@ export function CatalogApp() {
         {cms && (
           <aside className="sidebar">
             <div className="sidebar-scroll">
-              <p className="overline">{cms ? 'CONTENT WORKSPACE' : 'SELLING TOOLKIT'}</p>
+              <p className="overline">{cms ? 'WORKSPACE' : 'SELLING TOOLKIT'}</p>
               <button
                 className={!folderId && !feedbackView ? 'nav-item active' : 'nav-item'}
                 onClick={() => navigate('')}
@@ -348,24 +348,8 @@ export function CatalogApp() {
                 <>
                   <div className="page-heading">
                     <div>
-                      {cms && (
-                        <span className="eyebrow">
-                          {cms
-                            ? 'CONTENT MANAGEMENT'
-                            : trail(data.folders, folderId)[0]?.name === 'New Housing'
-                              ? 'NEW HOUSING SALE KIT'
-                              : 'FRONTLINE COLLECTION'}
-                        </span>
-                      )}
                       {current ? <h2>{folder.name}</h2> : <h1>{folder.name}</h1>}
-                      {cms && (
-                        <p>
-                          {folder.subtitle ||
-                            (cms
-                              ? '逐層整理內容，讓前線快速找到所需。'
-                              : '選擇資料夾或內容，開始向客人展示。')}
-                        </p>
-                      )}
+                      {cms && <p>管理展示內容、關聯產品與發布狀態</p>}
                     </div>
                     {cms && (
                       <div className="button-row">

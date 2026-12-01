@@ -1,6 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, FileText, Film, UploadCloud, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, FileText, Film, Plus, Trash2, UploadCloud, X } from 'lucide-react';
 import type { Content } from '@/lib/types';
 import { upload } from '@/lib/client';
 import { MAX_UPLOAD_BYTES } from '@/lib/upload-policy';
@@ -39,6 +39,7 @@ export function SalesKitUpload({
   onError,
   legacy,
   requiredCount,
+  part = 'all',
 }: {
   value: Content;
   setValue: React.Dispatch<React.SetStateAction<Content>>;
@@ -47,6 +48,8 @@ export function SalesKitUpload({
   onError: (message: string) => void;
   legacy: boolean;
   requiredCount: number;
+  /** The editor shows the fixed slots and the extra attachments in separate sections. */
+  part?: 'all' | 'slots' | 'extras';
 }) {
   const locked = useRef(false);
   const [progress, setProgress] = useState('');
@@ -90,72 +93,86 @@ export function SalesKitUpload({
       setProgress('');
     }
   }
-  return (
-    <section className="kit-upload" aria-label="Sales Kit 檔案及展示次序">
-      <div className="kit-upload-heading">
-        <h3>Sales Kit 展示次序</h3>
-        <p>
-          {requiredCount === 2
-            ? '平面圖及效果圖發布時必填；產品列表及補充圖片選填。'
-            : '平面圖發布時必填；其餘位置選填。'}
-          前端依下列次序展示。
-        </p>
-      </div>
+  const extras = files.slice(KIT_RESERVED).filter(Boolean).length;
+  const slots = (
+    <>
       {legacy && (
         <p className="notice">
           原有圖片暫按舊次序放入下列位置，請核對用途及必填位置。儲存前不會改動原有內容。
         </p>
       )}
-      <ol className="kit-slots">
+      {/* Design: five tiles side by side, required ones starred; empty tiles are dashed. */}
+      <ol className="kit-slots kit-tiles">
         {KIT_SLOTS.map((label, i) => (
           <li key={label} className={`kit-slot ${files[i] ? 'has-file' : ''}`}>
-            <span className="kit-number">{i + 1}</span>
-            <div className="kit-thumb">
-              <KitSlotThumb index={i} src={files[i]} />
-            </div>
-            <div className="kit-slot-body">
-              <strong>{label}</strong>
-              <small>
-                {i < requiredCount
-                  ? '發布時必填 · 固定位置'
-                  : i < KIT_RESERVED - 1
-                    ? '選填 · 固定位置'
-                    : '選填 · 無固定用途'}
-              </small>
-              <div className="kit-slot-actions">
-                <label className="kit-file-button">
-                  {files[i] ? '替換圖片' : '選擇圖片'}
-                  <input
-                    type="file"
-                    accept={IMAGE_MIMES.join(',')}
-                    aria-label={`上載第 ${i + 1} 張：${label}`}
-                    onChange={(event) => {
-                      void select(Array.from(event.target.files || []), i);
-                      event.target.value = '';
-                    }}
-                  />
-                </label>
-                {files[i] && (
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    aria-label={`移除第 ${i + 1} 張：${label}`}
-                    onClick={() =>
-                      setValue((old) => ({ ...old, files: setKitSlot(old.files, i, '') }))
-                    }
-                  >
-                    <X size={17} />
-                  </button>
-                )}
-              </div>
-            </div>
+            <span className={`kit-tile-label${i < requiredCount ? ' is-required' : ''}`}>
+              {label.replace(' Floor Plan', '')}
+            </span>
+            <label className="kit-tile" title={i < requiredCount ? '發布時必填' : '選填'}>
+              {files[i] ? (
+                <>
+                  <span className="kit-thumb"><KitSlotThumb index={i} src={files[i]} /></span>
+                  <span className="kit-tile-action">更換</span>
+                </>
+              ) : (
+                <span className="kit-tile-empty">
+                  <Plus size={20} aria-hidden="true" />
+                  點擊上載
+                </span>
+              )}
+              <input
+                type="file"
+                accept={IMAGE_MIMES.join(',')}
+                aria-label={`上載第 ${i + 1} 張：${label}`}
+                onChange={(event) => {
+                  void select(Array.from(event.target.files || []), i);
+                  event.target.value = '';
+                }}
+              />
+            </label>
+            {files[i] && (
+              <button
+                type="button"
+                className="kit-tile-remove"
+                aria-label={`移除第 ${i + 1} 張：${label}`}
+                onClick={() =>
+                  setValue((old) => ({ ...old, files: setKitSlot(old.files, i, '') }))
+                }
+              >
+                <X size={14} />
+              </button>
+            )}
           </li>
         ))}
       </ol>
-      <div className="kit-upload-heading">
-        <h3>其他檔案（選填）</h3>
-        <p>排在以上圖片之後。PDF 逐頁展示，影片獨立展示；空白位置不會出現在前端。</p>
-      </div>
+    </>
+  );
+  const attachments = (
+    <>
+      <label
+        className="upload-zone kit-extra-upload attachment-drop"
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault();
+          void select(Array.from(event.dataTransfer.files || []));
+        }}
+      >
+        <UploadCloud size={20} aria-hidden="true" />
+        <span>
+          <strong>拖曳檔案到此處，或點擊上載</strong>
+          <small>圖片、PDF、MP4、WebM · 每個上限 50 MB</small>
+        </span>
+        <input
+          type="file"
+          aria-label="加入 Sales Kit 額外檔案"
+          multiple
+          accept="image/jpeg,image/png,image/webp,application/pdf,.pdf,video/mp4,video/webm,.mp4,.webm,.mov,.m4v"
+          onChange={(event) => {
+            void select(Array.from(event.target.files || []));
+            event.target.value = '';
+          }}
+        />
+      </label>
       <div className="upload-list kit-extras">
         {files.slice(KIT_RESERVED).map((file, i) => {
           const index = i + KIT_RESERVED;
@@ -203,32 +220,22 @@ export function SalesKitUpload({
                     setValue((old) => ({ ...old, files: old.files.filter((_, n) => n !== index) }))
                   }
                 >
-                  <X size={17} />
+                  <Trash2 size={17} />
                 </button>
               </div>
             </div>
           );
         })}
       </div>
-      <label className="upload-zone kit-extra-upload">
-        <UploadCloud size={25} />
-        <strong>加入其他檔案</strong>
-        <span>
-          圖片 / PDF / MP4 / WebM · 可多選
-          <br />
-          每份上限 50 MB · 最多 35 份額外檔案
-        </span>
-        <input
-          type="file"
-          aria-label="加入 Sales Kit 額外檔案"
-          multiple
-          accept="image/jpeg,image/png,image/webp,application/pdf,.pdf,video/mp4,video/webm,.mp4,.webm,.mov,.m4v"
-          onChange={(event) => {
-            void select(Array.from(event.target.files || []));
-            event.target.value = '';
-          }}
-        />
-      </label>
+      <p className="attachment-count">
+        {extras} / {MAX_KIT_FILES - KIT_RESERVED} 個附件 · 排在展示素材之後，PDF 逐頁展示，影片獨立展示
+      </p>
+    </>
+  );
+  return (
+    <section className="kit-upload" aria-label={part === 'extras' ? 'Sales Kit 其他附件' : 'Sales Kit 檔案及展示次序'}>
+      {part !== 'extras' && slots}
+      {part !== 'slots' && attachments}
       {progress && <p role="status">{progress}</p>}
     </section>
   );

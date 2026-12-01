@@ -113,11 +113,13 @@ export function Modal({
   close,
   wide = false,
   dismissible = true,
+  className = '',
 }: {
-  title: string;
+  title: React.ReactNode;
   children: React.ReactNode;
   close: () => void;
   wide?: boolean;
+  className?: string;
   /** When false, only explicit close controls dismiss the dialog (not Esc or backdrop). */
   dismissible?: boolean;
 }) {
@@ -130,7 +132,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      className={`modal ${wide ? 'wide' : ''}`}
+      className={`modal ${wide ? 'wide' : ''} ${className}`}
       onCancel={(e) => {
         e.preventDefault();
         if (dismissible) close();

@@ -10,6 +10,7 @@ import '../styles/ecat/popup-size.css';
 import '../components/directory-rail.css';
 import '../styles/ecat/empty-states.css';
 import '../styles/ecat/designer-review.css';
+import '../styles/ecat/cms-review.css';
 
 const notoSansTC = Noto_Sans_TC({
   subsets: ['latin'],

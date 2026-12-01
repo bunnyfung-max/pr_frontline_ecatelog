@@ -123,7 +123,7 @@ test('CMS selects descendant destination, uploads, previews, publishes and unpub
   }
   await expect(page.getByRole('button', { name: '發布內容' })).toBeEnabled();
   await page.getByRole('textbox', { name: /^關鍵字/ }).fill('QA驗收');
-  await page.getByRole('button', { name: '直向單頁', exact: true }).click();
+  await page.getByRole('button', { name: '直向預覽', exact: true }).click();
   await expect(page.locator('.viewer .paper')).toHaveCount(1);
   await page.getByRole('button', { name: '返回目錄' }).click();
   await page.screenshot({ path: 'qa/cms-upload.png', fullPage: true });
@@ -134,6 +134,8 @@ test('CMS selects descendant destination, uploads, previews, publishes and unpub
   await expect(page.getByRole('heading', { name, exact: true })).toHaveCount(0);
   await page.goto('/?folder=unit-a&cms=1');
   await expect(page.locator('.cms-shell')).toBeVisible();
+  // The table pages 10 rows at a time, so find the QA entry by name first.
+  await page.getByRole('textbox', { name: '搜尋此目錄' }).fill(name);
   await page
     .getByRole('row')
     .filter({ hasText: name })
@@ -145,6 +147,8 @@ test('CMS selects descendant destination, uploads, previews, publishes and unpub
   await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   await page.goto('/?folder=unit-a&cms=1');
   await expect(page.locator('.cms-shell')).toBeVisible();
+  // The table pages 10 rows at a time, so find the QA entry by name first.
+  await page.getByRole('textbox', { name: '搜尋此目錄' }).fill(name);
   await page
     .getByRole('row')
     .filter({ hasText: name })
@@ -208,7 +212,8 @@ test('CMS warns before discarding unsaved content and keeps the edits if cancell
     expect(dialog.message()).toContain('未儲存');
     await dialog.dismiss();
   });
-  await page.getByRole('button', { name: '取消', exact: true }).click();
+  // The editor closes only from its header button (Figma 管理员视图 has no 取消).
+  await page.getByRole('button', { name: '關閉', exact: true }).click();
   await expect(name).toHaveValue('尚未儲存');
   page.once('dialog', async (dialog) => {
     expect(dialog.message()).toContain('未儲存');
