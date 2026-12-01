@@ -12,7 +12,7 @@ function startsOnControl(target: Element | null, y: number) {
   return Boolean(video && y > video.getBoundingClientRect().bottom - VIDEO_CONTROLS_HEIGHT);
 }
 
-/** One-finger horizontal swipe on touch screens; pinch and zoomed panning are left alone. */
+/** Horizontal swipe with one finger, or a mouse drag on desktop; pinch and zoomed panning are left alone. */
 export function useSwipeNavigation(
   targetRef: RefObject<HTMLElement | null>,
   { enabled, onSwipe }: { enabled: boolean; onSwipe: (direction: SwipeDirection) => void },
@@ -61,11 +61,40 @@ export function useSwipeNavigation(
       start = null;
     };
 
+    // The same gesture with a mouse, so the showroom also pages on a laptop or desktop.
+    let mouseStart: { x: number; y: number } | null = null;
+    const onMouseDown = (event: MouseEvent) => {
+      mouseStart =
+        event.button === 0 && enabledRef.current && !startsOnControl(event.target as Element | null, event.clientY)
+          ? { x: event.clientX, y: event.clientY }
+          : null;
+    };
+    const onMouseUp = (event: MouseEvent) => {
+      if (!mouseStart || !enabledRef.current) {
+        mouseStart = null;
+        return;
+      }
+      // A mouse drag is slower than a finger flick, so only distance and direction count.
+      const direction = swipeDirection(event.clientX - mouseStart.x, event.clientY - mouseStart.y, 0);
+      mouseStart = null;
+      if (direction) onSwipeRef.current(direction);
+    };
+    // Dragging an image would otherwise start the browser's own image drag.
+    const onDragStart = (event: DragEvent) => {
+      if (enabledRef.current) event.preventDefault();
+    };
+
     el.addEventListener('touchstart', onTouchStart, { passive: true });
     el.addEventListener('touchmove', onTouchMove, { passive: true });
     el.addEventListener('touchend', onTouchEnd);
     el.addEventListener('touchcancel', onTouchCancel);
+    el.addEventListener('mousedown', onMouseDown);
+    el.addEventListener('mouseup', onMouseUp);
+    el.addEventListener('dragstart', onDragStart);
     return () => {
+      el.removeEventListener('mousedown', onMouseDown);
+      el.removeEventListener('mouseup', onMouseUp);
+      el.removeEventListener('dragstart', onDragStart);
       el.removeEventListener('touchstart', onTouchStart);
       el.removeEventListener('touchmove', onTouchMove);
       el.removeEventListener('touchend', onTouchEnd);

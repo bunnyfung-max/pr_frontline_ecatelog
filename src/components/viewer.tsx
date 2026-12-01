@@ -340,7 +340,10 @@ export function Viewer({
       };
     }).filter((corner) => content.salesKit || corner.count > 0);
   }, [leaves, content.salesKit, resolveAssetUrl]);
-  const activeCorner = current ? showcaseCornerId(current.label, Boolean(content.salesKit)) : '';
+  // In two-page view both pages can belong to different corners; light up each of them.
+  const activeCorners = new Set(
+    pages.flatMap((n) => (leaves[n - 1] ? [showcaseCornerId(leaves[n - 1].label, Boolean(content.salesKit))] : [])),
+  );
   // Every image or PDF page is shown whole on the dark stage with the caption; a tap on
   // the photo hides the caption when staff want the picture alone. Videos keep their controls clear.
   const showcaseCaption =
@@ -612,8 +615,8 @@ export function Viewer({
                     <button
                       key={corner.id}
                       type="button"
-                      className={`source-category${activeCorner === corner.id ? ' is-current' : ''}`}
-                      aria-pressed={activeCorner === corner.id}
+                      className={`source-category${activeCorners.has(corner.id) ? ' is-current' : ''}`}
+                      aria-pressed={activeCorners.has(corner.id)}
                       disabled={!corner.page}
                       onClick={() => navigate(corner.page)}
                     >
