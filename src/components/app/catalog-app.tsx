@@ -1,4 +1,5 @@
 'use client';
+import { FullscreenButton } from '../fullscreen-button';
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -219,6 +220,7 @@ export function CatalogApp() {
               className="topbar-cache"
             />
           )}
+          {!cms && <FullscreenButton className="subtle topbar-fullscreen" />}
           {session.role === 'admin' && (
             <button
               className={`subtle ${cms ? 'selected' : ''}`}

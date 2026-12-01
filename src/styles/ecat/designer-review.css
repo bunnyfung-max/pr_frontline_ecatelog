@@ -332,3 +332,44 @@
   font-size: 13px;
   line-height: 1.45;
 }
+
+/* Fullscreen: slimmer header and corner tabs so the grey stage gets the room. */
+html:fullscreen .ecat .viewer.viewer-shell.source-shell { padding-top: 8px; padding-bottom: 8px; gap: 8px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .viewer-top { flex-basis: 36px; height: 36px; min-height: 36px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .showcase-brand img { height: 16px; width: auto; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .viewer-content-title { font-size: 14px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .showcase-tools { gap: 8px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell :is(.viewer-home, .viewer-back) {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+html:fullscreen .ecat .viewer.viewer-shell.source-shell :is(.viewer-home, .viewer-back) svg { width: 15px; height: 15px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-dock-intro { flex-basis: 150px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-dock-intro strong { font-size: 15px; line-height: 18px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-dock-intro span { margin-top: 2px; font-size: 12px; line-height: 14px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-category {
+  flex-basis: 180px;
+  width: 180px;
+  height: 52px;
+  padding: 5px;
+  border-radius: 10px;
+}
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-category img { width: 44px; height: 40px; flex-basis: 44px; border-radius: 6px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-category .showcase-corner-qr { flex-basis: 44px; height: 40px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-category strong { font-size: 14px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-category small { margin-top: 3px; font-size: 10px; line-height: 10px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-thumbnails { flex-basis: 36px; width: 36px; height: 36px; }
+/* The login page's brand spacing pushed the showroom logo above the buttons. */
+.ecat .viewer.viewer-shell.source-shell .showcase-brand { margin-bottom: 0; }
+/* Fullscreen dock, one size smaller again: a single slim row of tabs. */
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-dock-intro { flex-basis: 120px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-dock-intro strong { font-size: 13px; line-height: 16px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-dock-intro span { display: none; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-category { flex-basis: 156px; width: 156px; height: 40px; padding: 4px 6px; gap: 6px; border-radius: 8px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-category img { width: 34px; height: 30px; flex-basis: 34px; border-radius: 5px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-category .showcase-corner-qr { flex-basis: 34px; height: 30px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-category strong { font-size: 13px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-category small { margin-top: 2px; font-size: 9px; line-height: 9px; }
+html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-thumbnails { flex-basis: 32px; width: 32px; height: 32px; }
