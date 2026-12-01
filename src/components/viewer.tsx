@@ -18,6 +18,7 @@ import {
   PanelsTopLeft,
 } from 'lucide-react';
 import './viewer-enhancements.css';
+import { FullscreenButton } from './fullscreen-button';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { Catalog, Content, Folder } from '@/lib/types';
 import { activeOffer, byOrder, folderLabel } from '@/lib/catalog';
@@ -400,6 +401,7 @@ export function Viewer({
           </div>
         </div>
         <div className="showcase-tools">
+          {!previewOrientation && <FullscreenButton className="subtle viewer-home viewer-fullscreen" />}
           {goHome && !previewOrientation && (
             <button type="button" className="subtle viewer-home" onClick={goHome}>
               <House size={18} aria-hidden="true" />
