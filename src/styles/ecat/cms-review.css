@@ -130,12 +130,18 @@
   color: #737a80;
 }
 .cms-tags-cell {
-  text-align: center;
+  min-width: 180px;
+  max-width: 240px;
+}
+.cms-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
 }
 .cms-tag {
-  display: block;
-  width: fit-content;
-  margin: 0 auto 6px;
+  display: inline-block;
+  white-space: nowrap;
   padding: 4px 8px;
   border: 0.5px solid #dfe3dc;
   border-radius: 4px;

@@ -382,10 +382,12 @@ export function FolderBrowser({
                             )}
                           </td>
                           <td className="cms-tags-cell">
-                            {tags.slice(0, 4).map((tag) => (
-                              <span key={tag} className="cms-tag">{tag}</span>
-                            ))}
-                            {tags.length > 4 && <span className="cms-tag cms-more">+{tags.length - 4}</span>}
+                            <div className="cms-tag-list">
+                              {tags.slice(0, 6).map((tag) => (
+                                <span key={tag} className="cms-tag">{tag}</span>
+                              ))}
+                              {tags.length > 6 && <span className="cms-tag cms-more">+{tags.length - 6}</span>}
+                            </div>
                           </td>
                           <td>
                             <span className={`status ${c.status}`}>{STATUS_LABEL[c.status]}</span>
