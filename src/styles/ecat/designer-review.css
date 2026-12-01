@@ -375,3 +375,23 @@ html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-category small {
 html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-thumbnails { flex-basis: 32px; width: 32px; height: 32px; }
 /* Once zoomed in, one finger can drag the picture in any direction. */
 .ecat .viewer.viewer-shell .housing-canvas.reader-pinch.is-zoomed { touch-action: pan-x pan-y; }
+
+/* Fullscreen toggle beside each popup's close button, and on the login page. */
+.ecat .sheet-head .sheet-head-actions { display: flex; flex: 0 0 auto; align-items: flex-start; gap: 10px; }
+.ecat .sheet-head .sheet-head-actions .round { margin-top: 0; }
+.ecat .login-panel { position: relative; }
+.ecat .login-panel .login-fullscreen {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0.5px solid #ccc;
+  border-radius: 999px;
+  background: #fff;
+  color: #292f39;
+  font-size: 14px;
+}

@@ -1,5 +1,7 @@
 "use client";
 
+import { FullscreenButton } from './fullscreen-button';
+
 import {
   useEffect,
   useLayoutEffect,
@@ -287,14 +289,17 @@ function CloseButton({
   onClose: () => void;
 }) {
   return (
-    <button
-      className="round"
-      type="button"
-      aria-label={label}
-      onClick={onClose}
-    >
-      <X size={18} />
-    </button>
+    <div className="sheet-head-actions">
+      <FullscreenButton className="round sheet-fullscreen" iconOnly />
+      <button
+        className="round"
+        type="button"
+        aria-label={label}
+        onClick={onClose}
+      >
+        <X size={18} />
+      </button>
+    </div>
   );
 }
 

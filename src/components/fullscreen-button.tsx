@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Maximize, Minimize } from 'lucide-react';
 
 /** Hides the browser bars on tablets; browsers only allow this after a tap. */
-export function FullscreenButton({ className = '' }: { className?: string }) {
+export function FullscreenButton({ className = '', iconOnly = false }: { className?: string; iconOnly?: boolean }) {
   const [supported, setSupported] = useState(false);
   const [active, setActive] = useState(false);
 
@@ -27,10 +27,18 @@ export function FullscreenButton({ className = '' }: { className?: string }) {
   };
 
   const Icon = active ? Minimize : Maximize;
+  const label = active ? '離開全螢幕' : '全螢幕';
   return (
-    <button type="button" className={className} aria-pressed={active} onClick={toggle}>
+    <button
+      type="button"
+      className={className}
+      aria-pressed={active}
+      aria-label={iconOnly ? label : undefined}
+      title={iconOnly ? label : undefined}
+      onClick={toggle}
+    >
       <Icon size={18} aria-hidden="true" />
-      {active ? '離開全螢幕' : '全螢幕'}
+      {!iconOnly && label}
     </button>
   );
 }

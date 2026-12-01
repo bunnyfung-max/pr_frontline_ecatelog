@@ -220,7 +220,7 @@ export function CatalogApp() {
               className="topbar-cache"
             />
           )}
-          {!cms && <FullscreenButton className="subtle topbar-fullscreen" />}
+          <FullscreenButton className="subtle topbar-fullscreen" />
           {session.role === 'admin' && (
             <button
               className={`subtle ${cms ? 'selected' : ''}`}

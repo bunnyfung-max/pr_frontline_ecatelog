@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { Session } from '@/lib/types';
 import { api } from '@/lib/client';
+import { FullscreenButton } from '../fullscreen-button';
 
 export function Login({ onLogin, initialError }: { onLogin: (s: Session) => void; initialError: string }) {
   const [error, setError] = useState(initialError);
@@ -28,6 +29,7 @@ export function Login({ onLogin, initialError }: { onLogin: (s: Session) => void
         </div>
       </section>
       <section className="login-panel" aria-labelledby="login-title">
+        <FullscreenButton className="subtle login-fullscreen" />
         <div className="entry-brand">
           <img src="/frontline/demo/logo.webp" alt="Pricerite 實惠" />
           <span>Frontline</span>
