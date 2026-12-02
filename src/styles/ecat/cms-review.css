@@ -577,6 +577,8 @@ summary:focus-visible,
 }
 .content-editor .pin-open.has-pins { border-color: #f7c79b; background: #fff4e9; color: #b4560b; }
 dialog.modal.pin-editor-modal[open] {
+  inset: 0;
+  margin: auto;
   width: min(1180px, calc(100vw - 48px));
   max-width: none;
   height: min(820px, calc(100dvh - 48px));
