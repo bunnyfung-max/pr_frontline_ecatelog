@@ -29,6 +29,15 @@ export interface Product {
   url: string;
   storeUrl?: string;
 }
+/** Products tagged at one spot of a picture; x and y are fractions (0–1) of the picture itself. */
+export interface ProductPin {
+  id: string;
+  ref: string;
+  /** eShop URLs among the content's eshopProducts; several when one item comes in e.g. two colours. */
+  urls: string[];
+  x: number;
+  y: number;
+}
 export interface Content {
   id: string;
   folderId: string;
@@ -46,6 +55,7 @@ export interface Content {
   /** Explicit product-only labels; legacy untyped tags remain unchanged. */
   productTags?: string[];
   eshopProducts: EshopProductLink[];
+  productPins?: ProductPin[];
   productIds: string[];
   storeUrl?: string;
   eshopUrl?: string;

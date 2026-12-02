@@ -32,6 +32,8 @@ import { makeId } from './utils';
 import { TagField } from './fields/tag-field';
 import { EshopProductField } from './fields/eshop-product-field';
 import { ImageField } from './fields/image-field';
+import { PinButton, PinEditor } from './pin-editor';
+import { validPins } from '@/lib/product-pins';
 import './photo-caption.css';
 import { productTagsForContent } from '@/lib/product-browse';
 
@@ -84,6 +86,7 @@ export function ContentEditor({
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<'landscape' | 'portrait' | null>(null);
+  const [taggingRef, setTaggingRef] = useState('');
   const [initialSnapshot] = useState(() => JSON.stringify(value));
   const dirty = JSON.stringify(value) !== initialSnapshot;
   const requiredCount = trail(data.folders, value.folderId).some((folder) => folder.id === 'housing')
@@ -146,6 +149,7 @@ export function ContentEditor({
     setPreview(orientation);
   };
   const isKit = Boolean(value.salesKit);
+  const pins = validPins(value);
   const attachmentCount = isKit ? kitFiles(value.files).slice(KIT_RESERVED).filter(Boolean).length : 0;
   const productCount = (value.eshopProducts?.length ?? 0) + (value.productIds?.length ?? 0);
   const statusLabel = value.status === 'published' ? '已發布' : value.status === 'archived' ? '已下架' : '草稿';
@@ -174,7 +178,7 @@ export function ContentEditor({
           try {
             await save(
               'content',
-              { ...value, photoRefs: value.photoRefs?.filter((ref) => value.files.includes(ref)), status: action || value.status },
+              { ...value, photoRefs: value.photoRefs?.filter((ref) => value.files.includes(ref)), productPins: validPins(value), status: action || value.status },
               folderId,
               content?.updatedAt,
             );
@@ -278,6 +282,7 @@ export function ContentEditor({
                   legacy={!!content && !content.salesKit && content.type === 'image'}
                   requiredCount={requiredCount}
                   part="slots"
+                  onTag={setTaggingRef}
                 />
               ) : (
                 <>
@@ -324,6 +329,13 @@ export function ContentEditor({
                             第 {i + 1} 項 · {kindLabel}
                           </span>
                           <div>
+                            {kind === 'image' && (
+                              <PinButton
+                                label={`第 ${i + 1} 項`}
+                                count={pins.filter((pin) => pin.ref === file).length}
+                                onClick={() => setTaggingRef(file)}
+                              />
+                            )}
                             {value.type === 'image' && (
                               <>
                                 <button
@@ -392,6 +404,7 @@ export function ContentEditor({
                   legacy={false}
                   requiredCount={requiredCount}
                   part="extras"
+                  onTag={setTaggingRef}
                 />
               )}
               <ImageField
@@ -535,6 +548,9 @@ export function ContentEditor({
           </button>
         </div>
       </form>
+      {taggingRef && (
+        <PinEditor imageRef={taggingRef} value={value} setValue={setValue} close={() => setTaggingRef('')} />
+      )}
       {preview && (
         <Viewer
           content={value}

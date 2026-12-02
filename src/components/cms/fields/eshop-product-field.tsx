@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { UploadCloud, X } from 'lucide-react';
 import type { EshopProductLink } from '@/lib/types';
 import { api } from '@/lib/client';
+import { fetchEshopSnapshot } from '@/lib/eshop-product-client';
 import { isPriceriteProductUrl } from '@/lib/pricerite-eshop-url';
 import { extractPriceriteProductUrls, readEshopImportFile } from '@/lib/eshop-product-import';
 import { MAX_ESHOP_PRODUCTS } from '@/lib/eshop-product-limits';
@@ -48,22 +49,10 @@ export function EshopProductField({
     }
     setBusy(true);
     try {
-      const snapshot = await api<EshopProductLink & { priceLabel?: string }>('/api/eshop-product', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url }),
-      });
+      const snapshot = await fetchEshopSnapshot(url);
       onChange([
         ...products,
-        {
-          url: snapshot.url,
-          title: snapshot.title,
-          brand: snapshot.brand,
-          sku: snapshot.sku,
-          description: snapshot.description,
-          image: snapshot.image,
-          fetchedAt: snapshot.fetchedAt,
-        },
+        snapshot,
       ]);
       setInput('');
     } catch (error) {
@@ -78,23 +67,11 @@ export function EshopProductField({
     setImportNote('');
     setBusy(true);
     try {
-      const snapshot = await api<EshopProductLink & { priceLabel?: string }>('/api/eshop-product', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url }),
-      });
+      const snapshot = await fetchEshopSnapshot(url);
       onChange(
         products.map((item) =>
           item.url === url
-            ? {
-                url: snapshot.url,
-                title: snapshot.title,
-                brand: snapshot.brand,
-                sku: snapshot.sku,
-                description: snapshot.description,
-                image: snapshot.image,
-                fetchedAt: snapshot.fetchedAt,
-              }
+            ? snapshot
             : item,
         ),
       );

@@ -18,8 +18,10 @@ import {
 } from 'lucide-react';
 import './viewer-enhancements.css';
 import { FullscreenButton } from './fullscreen-button';
+import { ProductPins } from './product-pins';
+import { validPins } from '@/lib/product-pins';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import type { Catalog, Content, Folder } from '@/lib/types';
+import type { Catalog, Content, Folder, ProductPin } from '@/lib/types';
 import { activeOffer, byOrder, folderLabel } from '@/lib/catalog';
 import { assetUrl } from '@/lib/client';
 import { contentPreviewRef } from '@/lib/content-display';
@@ -86,6 +88,9 @@ export function Viewer({
   const [page, setPage] = useState(1);
   const [panel, setPanel] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<ProductSelection | null>(null);
+  // Opened from a tag on the picture: closing the product returns to the picture, not the list.
+  const [openedPin, setOpenedPin] = useState<ProductPin | null>(null);
+  const productPins = useMemo(() => validPins(content), [content]);
   const eshopPrices = useEshopProductPrices(content.eshopProducts, panel);
   const [thumbnails, setThumbnails] = useState(false);
   // Tap the photo to hide everything drawn over it; tap again to bring it back.
@@ -361,7 +366,16 @@ export function Viewer({
   const closePanel = () => {
     setPanel(false);
     setSelectedProduct(null);
-    requestAnimationFrame(() => shoppingButtonRef.current?.focus());
+    setOpenedPin(null);
+    requestAnimationFrame(() => {
+      const pin = openedPin && dialogRef.current?.querySelector<HTMLElement>(`[data-pin-id="${openedPin.id}"]`);
+      (pin ?? shoppingButtonRef.current)?.focus();
+    });
+  };
+  const openPin = (pin: ProductPin) => {
+    setOpenedPin(pin);
+    setPanel(true);
+    selectProduct({ kind: 'eshop', url: pin.urls[0] });
   };
   const selectProduct = (selection: ProductSelection) => {
     setSelectedProduct(selection);
@@ -470,6 +484,21 @@ export function Viewer({
                           resolveAssetUrl={resolveAssetUrl}
                           onRetry={() => setReload((k) => k + 1)}
                           onMediaReady={() => setScale(1)}
+                          renderOverlay={(imageRef, ready) => {
+                            const pins = productPins.filter((pin) => pin.ref === leaf.ref);
+                            return pins.length > 0 && (
+                              <ProductPins
+                                imageRef={imageRef}
+                                ready={ready}
+                                layoutKey={pages.join('-')}
+                                pins={pins}
+                                products={content.eshopProducts}
+                                scale={scale}
+                                activeId={openedPin?.id}
+                                onSelect={openPin}
+                              />
+                            );
+                          }}
                         />
                         <span className="paper-type-badge">{FILE_KIND_LABEL[leaf.kind]}</span>
                         <span className="paper-number">{n}</span>
@@ -658,14 +687,14 @@ export function Viewer({
               <button
                 className="icon-btn"
                 ref={panelCloseRef}
-                aria-label={selectedProduct ? "返回產品列表" : "收起相關產品"}
-                onClick={selectedProduct ? returnToProducts : closePanel}
+                aria-label={selectedProduct && !openedPin ? "返回產品列表" : "收起相關產品"}
+                onClick={selectedProduct && !openedPin ? returnToProducts : closePanel}
               >
                 <X size={21} />
               </button>
             </div>
             {selectedProduct ? (
-              <ContentProductDetail content={content} products={data.products} prices={eshopPrices} selection={selectedProduct} onSelect={selectProduct} />
+              <ContentProductDetail content={content} products={data.products} prices={eshopPrices} selection={selectedProduct} onSelect={selectProduct} options={openedPin?.urls} />
             ) : (
             <>
             <ContentShoppingLinks content={content} products={data.products} eshopPrices={eshopPrices} onProductSelect={selectProduct} />
@@ -750,6 +779,7 @@ function ReaderPageMedia({
   resolveAssetUrl,
   onRetry,
   onMediaReady,
+  renderOverlay,
 }: {
   contentName: string;
   leaf: ReaderLeaf;
@@ -760,6 +790,8 @@ function ReaderPageMedia({
   resolveAssetUrl: (ref: string) => string;
   onRetry: () => void;
   onMediaReady: () => void;
+  /** Drawn over a picture once it has loaded. */
+  renderOverlay?: (imageRef: React.RefObject<HTMLImageElement | null>, ready: boolean) => React.ReactNode;
 }) {
   const [failed, setFailed] = useState(false);
   const [networkOnly, setNetworkOnly] = useState(false);
@@ -853,6 +885,7 @@ function ReaderPageMedia({
         onLoad={() => { setImageReady(true); onMediaReady(); }}
         onError={handleMediaError}
       />
+      {renderOverlay?.(imageRef, imageReady)}
     </div>
   );
 }

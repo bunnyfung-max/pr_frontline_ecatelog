@@ -395,3 +395,66 @@ html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-thumbnails { fle
   color: #292f39;
   font-size: 14px;
 }
+
+/* Product tags on a picture (Figma frame 14): orange "+" with a soft white halo. */
+.ecat .viewer.viewer-shell .product-pins { position: absolute; z-index: 1; pointer-events: none; }
+.ecat .viewer.viewer-shell .product-pin {
+  position: absolute;
+  width: 59px;
+  height: 59px;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff59;
+  pointer-events: auto;
+  transition: opacity 0.2s ease;
+}
+.ecat .viewer.viewer-shell .product-pin > span {
+  width: 47px;
+  height: 47px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #fffcf8;
+  border-radius: 50%;
+  background: #f48120;
+  color: #fff;
+  box-shadow: 0 2px 7px #b86a2633;
+}
+.ecat .viewer.viewer-shell .product-pin.is-active > span { background: #50b747; }
+/* Two pages side by side leave each picture half the width. */
+.ecat .viewer.viewer-shell.spread-double .product-pin { width: 46px; height: 46px; }
+.ecat .viewer.viewer-shell.spread-double .product-pin > span { width: 36px; height: 36px; }
+.ecat .viewer.viewer-shell.source-shell .viewer-stage.overlays-hidden .product-pin { opacity: 0; visibility: hidden; }
+/* Draw the caption's shade on the picture itself, so it never dulls the tags above it. */
+.ecat .viewer.viewer-shell.source-shell .has-caption:has(.product-pin) .housing-canvas { z-index: 2; background: #3b3f3d; }
+.ecat .viewer.viewer-shell.source-shell .has-caption:has(.product-pin) .reader-image-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(0deg, #0f1d15a6 0%, #0f1d1500 38%, #0f1d1500 74%, #0f1d1533 100%);
+  transition: opacity 0.2s ease;
+}
+.ecat .viewer.viewer-shell.source-shell .overlays-hidden .reader-image-frame::after { opacity: 0 !important; }
+/* Several products on one tag: pick the colour or size under the photo. */
+.ecat .viewer.viewer-shell .product-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.ecat .viewer.viewer-shell .product-options button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid #dfe3dc;
+  border-radius: 10px;
+  background: #fff;
+  color: #292f39;
+  font-size: 13px;
+  text-align: left;
+}
+.ecat .viewer.viewer-shell .product-options button[aria-pressed='true'] { border-color: #50b747; background: #eaf5e5; color: #2c712e; }
+.ecat .viewer.viewer-shell .product-options .thumb { flex: 0 0 38px; width: 38px; height: 38px; }
+.ecat .viewer.viewer-shell .product-options .thumb img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }

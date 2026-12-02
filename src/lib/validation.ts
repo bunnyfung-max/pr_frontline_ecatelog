@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isPriceriteProductUrl } from './pricerite-eshop-url';
+import { MAX_PRODUCT_PINS, validPins } from './product-pins';
 import { KIT_RESERVED, KIT_REQUIRED } from './sales-kit';
 import { MAX_UPLOAD_BYTES, mimeExtension, UPLOAD_MIMES } from './upload-policy';
 
@@ -61,6 +62,10 @@ export const schemas = {
         .max(30)
         .optional(),
       eshopProducts: z.array(eshopProductLink).max(30).default([]),
+      productPins: z
+        .array(z.object({ id: idSchema, ref: assetRef, urls: z.array(httpsUrl).min(1).max(30), x: z.number().min(0).max(1), y: z.number().min(0).max(1) }))
+        .max(MAX_PRODUCT_PINS)
+        .optional(),
       productIds: z.array(idSchema).max(200),
       storeUrl: httpsUrl.default(''),
       eshopUrl: httpsUrl.default(''),
@@ -74,6 +79,9 @@ export const schemas = {
           ctx.addIssue({ code: 'custom', message: '實景照片必須是本份內容的圖片。', path: ['photoRefs', i] });
         }
       });
+      const linkCount = (pins: { urls: string[] }[]) => pins.reduce((sum, pin) => sum + pin.urls.length, 0);
+      if (linkCount(validPins(c)) !== linkCount(c.productPins ?? []))
+        ctx.addIssue({ code: 'custom', message: '產品標記必須對應本份內容的圖片及產品。', path: ['productPins'] });
       if (c.salesKit && (c.type !== 'image' || c.files.length < KIT_RESERVED))
         ctx.addIssue({ code: 'custom', message: 'Sales Kit 必須保留五個圖片位置。' });
       c.files.forEach((file, i) => {

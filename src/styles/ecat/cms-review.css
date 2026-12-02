@@ -233,10 +233,12 @@
 
 /* ── 02–05 編輯內容 dialog ── */
 dialog.modal.content-editor-modal[open] {
-  left: 50%;
-  right: auto;
+  /* Centred without a transform: that would trap the full-screen 預覽 inside this dialog. */
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   width: min(1080px, calc(100vw - 80px));
-  transform: translateX(-50%);
+  transform: none;
   background: #f4f5f2;
   border: 0;
   border-radius: 20px;
@@ -557,3 +559,96 @@ summary:focus-visible,
 [role='tab']:focus-visible {
   outline: none !important;
 }
+
+/* Tag products on a picture. */
+.content-editor .pin-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #dfe3dc;
+  border-radius: 8px;
+  background: #fff;
+  color: #4f575b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.content-editor .pin-open.has-pins { border-color: #f7c79b; background: #fff4e9; color: #b4560b; }
+dialog.modal.pin-editor-modal[open] {
+  width: min(1180px, calc(100vw - 48px));
+  max-width: none;
+  height: min(820px, calc(100dvh - 48px));
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pin-editor { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 16px; padding: 20px; }
+.pin-editor-stage {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #3b3f3d;
+  container-type: size;
+}
+.pin-editor-frame { position: relative; line-height: 0; cursor: crosshair; }
+/* A tiny picture is enlarged so there is room to tap. */
+.pin-editor-frame img { display: block; width: auto; height: auto; min-height: 40cqh; max-width: 100cqw; max-height: 100cqh; object-fit: fill; }
+.pin-marker {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 3px solid #fffcf8;
+  border-radius: 50%;
+  background: #f48120;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 7px #0000004d;
+  cursor: grab;
+  touch-action: none;
+}
+.pin-marker:active { transform: translate(-50%, -50%); cursor: grabbing; }
+.pin-marker.is-editing { background: #50b747; }
+.pin-marker.is-new { background: #50b747; pointer-events: none; }
+.pin-editor-side { min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.pin-editor-side > section { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 4px; overflow-y: auto; }
+.pin-editor-side h3 { margin: 0; font-size: 16px; }
+.pin-editor-side p { margin: 0; font-size: 13px; line-height: 1.5; }
+.pin-editor-side label:not(.pin-product-choice) { display: grid; gap: 8px; font-size: 13px; }
+.pin-editor-side textarea { width: 100%; padding: 10px 12px; resize: vertical; font-size: 13px; line-height: 1.5; border: 1px solid #dfe3dc; border-radius: 8px; background: #f4f5f3; }
+.pin-editor-side textarea:focus-visible { outline: 2px solid #50b747; outline-offset: 0; }
+.pin-editor-buttons,
+.pin-editor-done { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.pin-editor-done { justify-content: space-between; padding-top: 12px; border-top: 1px solid #eceee9; }
+.pin-editor-side :is(.primary, .secondary) { min-height: 40px; border-radius: 8px; }
+.pin-editor-side .primary { border-color: #f48120; background: #f48120; }
+.pin-product-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pin-product-choice,
+.pin-product-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid #e3e6df; border-radius: 10px; background: #fff; text-align: left; }
+.pin-product-choice .thumb { flex: 0 0 44px; width: 44px; height: 44px; }
+.pin-product-choice .thumb img { width: 100%; height: 100%; object-fit: contain; }
+.pin-product-row > b { flex: 0 0 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #f48120; color: #fff; font-size: 12px; }
+.pin-product-name { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pin-product-name strong { font-size: 13px; font-weight: 500; line-height: 1.4; }
+.pin-product-name small { color: #737a80; font-size: 11px; }
+@media (max-width: 900px) {
+  .pin-editor { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.pin-editor-side .pin-product-choice { flex-direction: row; cursor: pointer; }
+.pin-product-choice:has(:checked) { border-color: #9bd48b; background: #f1f8ed; }
+.pin-product-choice input { flex: 0 0 18px; width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: #50b747; }
+.pin-product-edit { flex: 1; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; text-align: left; }
+.pin-editor-done > :only-child { margin-left: auto; }

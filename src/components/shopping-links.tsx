@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-react';
 import type { Content, EshopProductLink, Product } from '@/lib/types';
 import { splitProductTitleDimensions } from '@/lib/product-title-dimensions';
+import { pinOptionLabels } from '@/lib/product-pins';
 import { htmlToPlainText } from '@/lib/plain-text';
 import {
   fetchLiveEshopProducts,
@@ -253,18 +254,25 @@ export function ContentProductDetail({
   prices,
   selection,
   onSelect,
+  options = [],
 }: {
   content: Content;
   products: Product[];
   prices: EshopProductPrices;
   selection: ProductSelection;
   onSelect: (selection: ProductSelection) => void;
+  /** eShop URLs sharing one tag on the picture, e.g. the same item in two colours. */
+  options?: string[];
 }) {
   const related = products.filter((product) => content.productIds.includes(product.id));
   const choices: ProductSelection[] = [
     ...content.eshopProducts.map((product) => ({ kind: 'eshop' as const, url: product.url })),
     ...related.map((product) => ({ kind: 'catalog' as const, id: product.id })),
   ];
+  const optionProducts = options.length > 1
+    ? options.flatMap((url) => content.eshopProducts.filter((product) => product.url === url))
+    : [];
+  const optionLabels = pinOptionLabels(optionProducts.map((product) => product.title));
   const selectionKey = productSelectionKey(selection);
   const index = choices.findIndex((choice) => productSelectionKey(choice) === selectionKey);
   const catalog = selection.kind === 'catalog' ? related.find((product) => product.id === selection.id) : undefined;
@@ -296,6 +304,21 @@ export function ContentProductDetail({
       ) : (
         <>
           <div className="product-detail-image"><Thumb src={image} fallbackLabel={brand || '產品'} /></div>
+          {optionProducts.length > 1 && (
+            <div className="product-options" role="group" aria-label="選擇款式">
+              {optionProducts.map((product, i) => (
+                <button
+                  key={product.url}
+                  type="button"
+                  aria-pressed={selection.kind === 'eshop' && selection.url === product.url}
+                  onClick={() => onSelect({ kind: 'eshop', url: product.url })}
+                >
+                  <Thumb src={prices.live.find((item) => item.url === product.url)?.image || product.image} fallbackLabel={product.brand || '產品'} />
+                  <span>{optionLabels[i]}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <p className="product-detail-brand">{brand || '產品資料'}</p>
           <h3 className="product-detail-title" aria-live="polite">{displayTitle}</h3>
           <div className="product-detail-price" aria-live="polite">
@@ -314,11 +337,11 @@ export function ContentProductDetail({
           {description && <p className="product-detail-description">{description}</p>}
           <div className="product-detail-actions">
             <PurchaseLinks storeUrl={catalog?.storeUrl} eshopUrl={eshopUrl} />
-            <nav className="product-detail-pager" aria-label="切換產品">
+            {optionProducts.length <= 1 && <nav className="product-detail-pager" aria-label="切換產品">
               <button type="button" aria-label="上一件產品" disabled={index === 0} onClick={() => onSelect(choices[index - 1])}><ChevronLeft size={18} /></button>
               <span aria-live="polite">{index + 1} / {choices.length}</span>
               <button type="button" aria-label="下一件產品" disabled={index === choices.length - 1} onClick={() => onSelect(choices[index + 1])}><ChevronRight size={18} /></button>
-            </nav>
+            </nav>}
           </div>
         </>
       )}

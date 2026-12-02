@@ -131,3 +131,21 @@ export async function fetchLiveEshopProducts(
     return mergeLiveProduct(product, hit?.product);
   });
 }
+
+/** Read one product from the eShop, trimmed to the fields stored with a content item. */
+export async function fetchEshopSnapshot(url: string): Promise<EshopProductLink> {
+  const product = await api<EshopProductLink>('/api/eshop-product', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url }),
+  });
+  return {
+    url: product.url,
+    title: product.title,
+    brand: product.brand,
+    sku: product.sku,
+    description: product.description,
+    image: product.image,
+    fetchedAt: product.fetchedAt,
+  };
+}

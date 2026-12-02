@@ -17,6 +17,8 @@ import {
   moveKitExtra,
   setKitSlot,
 } from '@/lib/sales-kit';
+import { validPins } from '@/lib/product-pins';
+import { PinButton } from './cms/pin-editor';
 import { Thumb } from './ui';
 
 function KitSlotThumb({ index, src }: { index: number; src: string }) {
@@ -40,6 +42,7 @@ export function SalesKitUpload({
   legacy,
   requiredCount,
   part = 'all',
+  onTag,
 }: {
   value: Content;
   setValue: React.Dispatch<React.SetStateAction<Content>>;
@@ -50,10 +53,14 @@ export function SalesKitUpload({
   requiredCount: number;
   /** The editor shows the fixed slots and the extra attachments in separate sections. */
   part?: 'all' | 'slots' | 'extras';
+  /** Open the product-tagging window for a picture. */
+  onTag: (ref: string) => void;
 }) {
   const locked = useRef(false);
   const [progress, setProgress] = useState('');
   const files = kitFiles(value.files);
+  const pins = validPins(value);
+  const pinCount = (ref: string) => pins.filter((pin) => pin.ref === ref).length;
   async function select(selected: File[], slot?: number) {
     if (!selected.length || locked.current) return;
     locked.current = true;
@@ -142,6 +149,9 @@ export function SalesKitUpload({
                 <X size={14} />
               </button>
             )}
+            {files[i] && (
+              <PinButton label={label} count={pinCount(files[i])} onClick={() => onTag(files[i])} />
+            )}
           </li>
         ))}
       </ol>
@@ -190,6 +200,9 @@ export function SalesKitUpload({
                 額外 {i + 1} · {kind === 'image' ? '圖片' : kind === 'pdf' ? 'PDF' : '影片'}
               </span>
               <div>
+                {kind === 'image' && (
+                  <PinButton label={`額外 ${i + 1}`} count={pinCount(file)} onClick={() => onTag(file)} />
+                )}
                 <button
                   type="button"
                   className="icon-btn"
