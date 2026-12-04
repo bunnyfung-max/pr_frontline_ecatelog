@@ -1,12 +1,11 @@
 'use client';
 
 import { useLayoutEffect, useState, type RefObject } from 'react';
-import { Plus } from 'lucide-react';
 import type { EshopProductLink, ProductPin } from '@/lib/types';
 import { containedBox, type Box } from '@/lib/product-pins';
 import { splitProductTitleDimensions } from '@/lib/product-title-dimensions';
 
-/** Orange "+" tags over a showroom picture (Figma frame 14); a tap opens that product. */
+/** Numbered tags over a showroom picture, matching the marks in the content editor. A tap opens that product. */
 export function ProductPins({
   imageRef,
   ready,
@@ -51,9 +50,10 @@ export function ProductPins({
   if (!ready || !box) return null;
   return (
     <div className="product-pins" style={box}>
-      {pins.map((pin) => {
+      {pins.map((pin, index) => {
         const product = products.find((item) => item.url === pin.urls[0]);
         if (!product) return null;
+        const number = index + 1;
         return (
           <button
             key={pin.id}
@@ -65,10 +65,10 @@ export function ProductPins({
               transform: `translate(-50%, -50%) scale(${1 / scale})`,
             }}
             data-pin-id={pin.id}
-            aria-label={`查看 ${splitProductTitleDimensions(product.title).displayTitle}${pin.urls.length > 1 ? `，共 ${pin.urls.length} 款` : ''}`}
+            aria-label={`標記 ${number}，查看 ${splitProductTitleDimensions(product.title).displayTitle}${pin.urls.length > 1 ? `，共 ${pin.urls.length} 款` : ''}`}
             onClick={() => onSelect(pin)}
           >
-            <span><Plus size={18} strokeWidth={1.5} aria-hidden="true" /></span>
+            <span>{number}</span>
           </button>
         );
       })}

@@ -396,7 +396,7 @@ html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-thumbnails { fle
   font-size: 14px;
 }
 
-/* Product tags on a picture (Figma frame 14): orange "+" with a soft white halo. */
+/* Product tags sit on the furniture photo. A translucent white disc keeps the piece visible. */
 .ecat .viewer.viewer-shell .product-pins { position: absolute; z-index: 1; pointer-events: none; }
 .ecat .viewer.viewer-shell .product-pin {
   position: absolute;
@@ -408,25 +408,32 @@ html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-thumbnails { fle
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #ffffff59;
+  background: transparent;
   pointer-events: auto;
   transition: opacity 0.2s ease;
 }
 .ecat .viewer.viewer-shell .product-pin > span {
-  width: 47px;
-  height: 47px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  border: 3px solid #fffcf8;
+  border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: 50%;
-  background: #f48120;
-  color: #fff;
-  box-shadow: 0 2px 7px #b86a2633;
+  background: rgba(255, 255, 255, 0.42);
+  color: #292f39;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 1px 8px rgba(20, 28, 22, 0.16);
+  backdrop-filter: blur(4px);
 }
-.ecat .viewer.viewer-shell .product-pin.is-active > span { background: #50b747; }
+.ecat .viewer.viewer-shell .product-pin.is-active > span {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: #fff;
+}
 /* Two pages side by side leave each picture half the width. */
 .ecat .viewer.viewer-shell.spread-double .product-pin { width: 46px; height: 46px; }
-.ecat .viewer.viewer-shell.spread-double .product-pin > span { width: 36px; height: 36px; }
+.ecat .viewer.viewer-shell.spread-double .product-pin > span { width: 36px; height: 36px; font-size: 15px; }
 .ecat .viewer.viewer-shell.source-shell .viewer-stage.overlays-hidden .product-pin { opacity: 0; visibility: hidden; }
 /* Draw the caption's shade on the picture itself, so it never dulls the tags above it. */
 .ecat .viewer.viewer-shell.source-shell .has-caption:has(.product-pin) .housing-canvas { z-index: 2; background: #3b3f3d; }
