@@ -396,44 +396,44 @@ html:fullscreen .ecat .viewer.viewer-shell.source-shell .source-thumbnails { fle
   font-size: 14px;
 }
 
-/* Product tags sit on the furniture photo. A translucent white disc keeps the piece visible. */
+/* Two translucent white circles, 20% smaller than the original tag, so the furniture stays visible. */
 .ecat .viewer.viewer-shell .product-pins { position: absolute; z-index: 1; pointer-events: none; }
 .ecat .viewer.viewer-shell .product-pin {
   position: absolute;
-  width: 59px;
-  height: 59px;
+  width: 47px;
+  height: 47px;
   min-height: 0;
   display: grid;
   place-items: center;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: transparent;
+  background: rgba(255, 255, 255, 0.35);
   pointer-events: auto;
   transition: opacity 0.2s ease;
 }
 .ecat .viewer.viewer-shell .product-pin > span {
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 2px solid rgba(255, 252, 248, 0.92);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.55);
   color: #292f39;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1;
-  box-shadow: 0 1px 8px rgba(20, 28, 22, 0.16);
+  box-shadow: 0 2px 6px rgba(20, 28, 22, 0.16);
   backdrop-filter: blur(4px);
 }
 .ecat .viewer.viewer-shell .product-pin.is-active > span {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.78);
   border-color: #fff;
 }
 /* Two pages side by side leave each picture half the width. */
-.ecat .viewer.viewer-shell.spread-double .product-pin { width: 46px; height: 46px; }
-.ecat .viewer.viewer-shell.spread-double .product-pin > span { width: 36px; height: 36px; font-size: 15px; }
+.ecat .viewer.viewer-shell.spread-double .product-pin { width: 37px; height: 37px; }
+.ecat .viewer.viewer-shell.spread-double .product-pin > span { width: 29px; height: 29px; font-size: 12px; border-width: 2px; }
 .ecat .viewer.viewer-shell.source-shell .viewer-stage.overlays-hidden .product-pin { opacity: 0; visibility: hidden; }
 /* Draw the caption's shade on the picture itself, so it never dulls the tags above it. */
 .ecat .viewer.viewer-shell.source-shell .has-caption:has(.product-pin) .housing-canvas { z-index: 2; background: #3b3f3d; }
